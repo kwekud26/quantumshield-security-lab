@@ -1,0 +1,8 @@
+﻿asset,owner,algorithm,use,exposure,criticality,status,protection_years,migration_years,scenario_years,planning_margin_years,score,priority,next_action
+Customer API,Platform Security,ECDH,Key establishment,Public,Critical,Unplanned,12,3,10,-5,15,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Legacy partner tunnel,Network Security,RSA,Key establishment,Partner,High,Planned,8,4,10,-2,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Appliance updates,Infrastructure,Unknown,Signature,Internal,High,Unplanned,0,3,10,,10,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Customer API,Certificate Services,ECDSA,Signature,Public,High,Planned,0,3,10,7,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Build provenance,Release Engineering,Ed25519,Signature,Partner,High,Planned,0,5,10,5,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Archived backups,Data Protection,AES-256,Data encryption,Internal,Critical,Deployed,15,0,10,,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Partner service pilot,Network Security,ML-KEM-768,Key establishment,Partner,Medium,Piloting,2,1,10,,0,Validate,"Verify interoperability, operational controls, and any classical fallback."

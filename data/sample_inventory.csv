@@ -1,0 +1,8 @@
+asset,owner,algorithm,use,exposure,criticality,protection_years,migration_years,status
+Customer API,Platform Security,ECDH,Key establishment,Public,Critical,12,3,Unplanned
+Customer API,Certificate Services,ECDSA,Signature,Public,High,0,3,Planned
+Build provenance,Release Engineering,Ed25519,Signature,Partner,High,0,5,Planned
+Archived backups,Data Protection,AES-256,Data encryption,Internal,Critical,15,0,Deployed
+Legacy partner tunnel,Network Security,RSA,Key establishment,Partner,High,8,4,Planned
+Partner service pilot,Network Security,ML-KEM-768,Key establishment,Partner,Medium,2,1,Piloting
+Appliance updates,Infrastructure,Unknown,Signature,Internal,High,0,3,Unplanned
