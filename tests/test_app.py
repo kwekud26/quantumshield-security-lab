@@ -25,7 +25,13 @@ def test_streamlit_navigation_and_interactive_controls():
 
     app.sidebar.radio[0].set_value("Migration readiness").run()
     assert not app.exception
-    assert app.metric[1].value == "2"
+    assert [metric.value for metric in app.metric] == ["120", "34", "25", "10"]
+    app.selectbox[0].set_value("Urgent").run()
+    assert len(app.dataframe[0].value) == 34
+    app.selectbox[1].set_value("Retention overlaps horizon").run()
+    assert 0 < len(app.dataframe[0].value) <= 25
     app.slider[0].set_value(25).run()
     assert not app.exception
-    assert app.metric[1].value == "1"
+    assert app.metric[1].value == "9"
+    assert app.metric[2].value == "0"
+    assert app.dataframe[0].value.empty

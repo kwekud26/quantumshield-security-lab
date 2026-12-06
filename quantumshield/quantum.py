@@ -5,9 +5,12 @@ from fractions import Fraction
 from math import asin, gcd, pi, sin
 
 import numpy as np
-from qiskit import QuantumCircuit, transpile
+from qiskit import QuantumCircuit
+from qiskit.circuit.equivalence_library import SessionEquivalenceLibrary
 from qiskit.circuit.library import QFTGate, UnitaryGate
 from qiskit.quantum_info import Statevector
+from qiskit.transpiler import PassManager
+from qiskit.transpiler.passes import BasisTranslator, UnrollCustomDefinitions
 from qiskit_aer import AerSimulator
 
 FUNDAMENTALS = ("Single qubit", "CNOT", "Bell pair")
@@ -70,7 +73,15 @@ def simulate(
     measured.compose(circuit, inplace=True)
     measured.measure(list(qubits), list(range(len(qubits))))
     backend = AerSimulator(method="statevector", max_parallel_threads=1)
-    compiled = transpile(measured, backend, optimization_level=0, seed_transpiler=seed)
+    # The ideal simulator has all-to-all connectivity. It only needs gate lowering,
+    # so skip preset plugin discovery and its machine-specific disk cache.
+    basis = sorted(backend.operation_names)
+    compiled = PassManager(
+        [
+            UnrollCustomDefinitions(SessionEquivalenceLibrary, basis_gates=basis),
+            BasisTranslator(SessionEquivalenceLibrary, basis),
+        ]
+    ).run(measured)
     counts = backend.run(compiled, shots=shots, seed_simulator=seed).result().get_counts()
     return Simulation(dict(counts), probabilities, measured)
 

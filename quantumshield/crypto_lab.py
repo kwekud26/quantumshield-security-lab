@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from hashlib import sha256
+from hmac import compare_digest
 from secrets import token_bytes
 from time import perf_counter_ns
 from typing import TypeVar
@@ -12,11 +13,13 @@ from cryptography.exceptions import InvalidSignature, InvalidTag
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519, padding, rsa, x25519
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from pqcrypto import InvalidSignatureError
 from pqcrypto.kem import ml_kem_768
 from pqcrypto.sign import ml_dsa_65, slh_dsa_sha2_128f
 
 SUITES = ("Classical primitives", "Key establishment", "Digital signatures")
+HYBRID = "X25519 + ML-KEM-768"
 T = TypeVar("T")
 
 
@@ -126,6 +129,73 @@ def _key_establishment(benchmark: Benchmark) -> None:
     benchmark.size(name, "Encapsulation ciphertext", ciphertext)
     benchmark.result.checks.append(
         "ML-KEM matched both secrets and returned a different secret for modified ciphertext."
+    )
+    _hybrid_establishment(benchmark)
+
+
+def _hybrid_key(pq_secret: bytes, classical_secret: bytes, transcript: bytes) -> bytes:
+    return HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=None,
+        info=b"QuantumShield/hybrid-lab/v1\x00" + sha256(transcript).digest(),
+    ).derive(pq_secret + classical_secret)
+
+
+def _hybrid_establishment(benchmark: Benchmark) -> None:
+    def client_setup():
+        return x25519.X25519PrivateKey.generate(), ml_kem_768.keygen()
+
+    client_private, (kem_public, kem_private) = benchmark.measure(
+        HYBRID, "Prepare initiator offer", client_setup
+    )
+    client_public = client_private.public_key()
+    offer = kem_public + client_public.public_bytes_raw()
+
+    def server_response():
+        server_private = x25519.X25519PrivateKey.generate()
+        server_public = server_private.public_key().public_bytes_raw()
+        encapsulation, pq_secret = ml_kem_768.encaps(kem_public)
+        response = encapsulation + server_public
+        key = _hybrid_key(pq_secret, server_private.exchange(client_public), offer + response)
+        return encapsulation, server_public, response, key
+
+    encapsulation, server_public, response, server_key = benchmark.measure(
+        HYBRID, "Respond and derive", server_response
+    )
+
+    def client_finish(ciphertext: bytes, peer_bytes: bytes) -> bytes:
+        peer = x25519.X25519PublicKey.from_public_bytes(peer_bytes)
+        return _hybrid_key(
+            ml_kem_768.decaps(kem_private, ciphertext),
+            client_private.exchange(peer),
+            offer + ciphertext + peer_bytes,
+        )
+
+    client_key = benchmark.measure(
+        HYBRID, "Finish and derive", lambda: client_finish(encapsulation, server_public)
+    )
+    if not compare_digest(client_key, server_key):
+        raise RuntimeError("Hybrid peers derived different keys.")
+    nonce = token_bytes(12)
+    plaintext = b"QuantumShield synthetic confirmation"
+    sealed = AESGCM(server_key).encrypt(nonce, plaintext, offer + response)
+    if AESGCM(client_key).decrypt(nonce, sealed, offer + response) != plaintext:
+        raise RuntimeError("Hybrid key confirmation failed.")
+    modified = encapsulation[:-1] + bytes([encapsulation[-1] ^ 1])
+    wrong_key = client_finish(modified, server_public)
+    _expect_rejection(
+        InvalidTag, lambda: AESGCM(wrong_key).decrypt(nonce, sealed, offer + response)
+    )
+    other_peer = x25519.X25519PrivateKey.generate().public_key().public_bytes_raw()
+    wrong_peer_key = client_finish(encapsulation, other_peer)
+    _expect_rejection(
+        InvalidTag, lambda: AESGCM(wrong_peer_key).decrypt(nonce, sealed, offer + response)
+    )
+    benchmark.size(HYBRID, "Initiator offer", offer, "Concatenated public shares")
+    benchmark.size(HYBRID, "Responder offer", response, "Concatenated public shares")
+    benchmark.result.checks.append(
+        "Hybrid peers opened a test message and rejected changes to either public component."
     )
 
 

@@ -2,7 +2,7 @@ services:
   quantumshield:
     build: .
     ports:
-      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:${QUANTUMSHIELD_PORT:-8501}:8501"
     cap_drop:
       - ALL
     security_opt:

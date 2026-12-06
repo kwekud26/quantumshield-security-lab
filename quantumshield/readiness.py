@@ -2,6 +2,7 @@
 
 import csv
 import io
+from collections import Counter
 from dataclasses import asdict, dataclass
 
 FIELDS = (
@@ -27,12 +28,23 @@ ALGORITHMS = {
     "AES-256": {"Data encryption"},
     "SHA-256": {"Digest"},
     "ML-KEM-768": {"Key establishment"},
+    "X25519 + ML-KEM-768": {"Key establishment"},
     "ML-DSA-65": {"Signature"},
     "SLH-DSA": {"Signature"},
     "Unknown": {"Key establishment", "Signature", "Data encryption", "Digest"},
 }
 VULNERABLE = {"RSA", "ECDH", "X25519", "ECDSA", "Ed25519"}
 STANDARDIZED_PQ = {"ML-KEM-768", "ML-DSA-65", "SLH-DSA"}
+HYBRID = "X25519 + ML-KEM-768"
+PRIORITIES = ("Urgent", "High", "Plan", "Discover", "Validate", "Monitor")
+HARVEST_LEVELS = (
+    "Retention overlaps horizon",
+    "Migration window closing",
+    "Within planning window",
+    "Unknown protection",
+    "Verify fallback",
+    "Outside scope",
+)
 EXPOSURE = {"Internal": 0, "Partner": 1, "Public": 2}
 CRITICALITY = {"Low": 0, "Medium": 1, "High": 2, "Critical": 3}
 STATUS = {"Unplanned": 2, "Planned": 1, "Piloting": 0, "Deployed": 0}
@@ -64,6 +76,7 @@ class Finding:
     migration_years: int
     scenario_years: int
     planning_margin_years: int | None
+    harvest_risk: str
     score: int
     priority: str
     next_action: str
@@ -169,7 +182,7 @@ def _assess_asset(asset: Asset, scenario_years: int) -> Finding:
         score = 8 + EXPOSURE[asset.exposure] + CRITICALITY[asset.criticality]
         priority = "Discover"
         action = "Identify the deployed primitive, parameters, protocol, and crypto provider."
-    elif asset.algorithm in STANDARDIZED_PQ:
+    elif asset.algorithm in STANDARDIZED_PQ or asset.algorithm == HYBRID:
         priority = "Validate"
         action = "Verify interoperability, operational controls, and any classical fallback."
     else:
@@ -179,9 +192,56 @@ def _assess_asset(asset: Asset, scenario_years: int) -> Finding:
         **asdict(asset),
         scenario_years=scenario_years,
         planning_margin_years=margin,
+        harvest_risk=_harvest_risk(asset, scenario_years),
         score=score,
         priority=priority,
         next_action=action,
+    )
+
+
+def _harvest_risk(asset: Asset, horizon: int) -> str:
+    if asset.use != "Key establishment":
+        return "Outside scope"
+    if asset.algorithm == "Unknown":
+        return "Unknown protection"
+    if asset.algorithm not in VULNERABLE:
+        return "Verify fallback"
+    if asset.protection_years == 0:
+        return "Outside scope"
+    if asset.protection_years >= horizon:
+        return "Retention overlaps horizon"
+    if asset.protection_years + asset.migration_years >= horizon:
+        return "Migration window closing"
+    return "Within planning window"
+
+
+def asset_count(findings: list[Finding]) -> int:
+    return len({row.asset.casefold() for row in findings})
+
+
+def export_summary(findings: list[Finding], scenario_years: int) -> str:
+    priorities = Counter(row.priority for row in findings)
+    harvest = Counter(row.harvest_risk for row in findings)
+    return "\n".join(
+        [
+            "# QuantumShield migration assessment",
+            "",
+            f"Scenario horizon: {scenario_years} years",
+            f"Distinct assets: {asset_count(findings)}",
+            f"Cryptographic uses: {len(findings)}",
+            "",
+            "## Migration priority",
+            "",
+            *[f"- {level}: {priorities[level]}" for level in PRIORITIES],
+            "",
+            "## Harvest-now-decrypt-later indicators",
+            "",
+            *[f"- {level}: {harvest[level]}" for level in HARVEST_LEVELS],
+            "",
+            "The horizon is hypothetical. Verify vendor support and any legacy fallback.",
+            "Use the detailed CSV for owners, planning margins, and specific next actions.",
+            "",
+        ]
     )
 
 
@@ -193,7 +253,11 @@ def export_findings(findings: list[Finding]) -> bytes:
     for finding in findings:
         row = asdict(finding)
         for field in ("asset", "owner"):
-            if row[field][0] in "=+-@":
-                row[field] = "'" + row[field]
+            row[field] = spreadsheet_text(row[field])
         writer.writerow(row)
     return destination.getvalue().encode("utf-8-sig")
+
+
+def spreadsheet_text(value: str) -> str:
+    """Keep inventory text literal in the report and Streamlit's table download."""
+    return "'" + value if value.startswith(tuple("=+-@＝＋－＠")) else value

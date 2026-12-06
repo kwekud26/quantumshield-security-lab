@@ -2,18 +2,33 @@
 
 **Quantum Computing and Post-Quantum Cryptography Security Lab**
 
+[![Test and security checks](https://github.com/kwekud26/quantumshield-security-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kwekud26/quantumshield-security-lab/actions/workflows/ci.yml)
+
 QuantumShield is a local Streamlit lab for exploring quantum circuits, benchmarking
 classical and standardized post-quantum primitives, and prioritizing a cryptographic
 migration. It uses IBM Qiskit and Aer on your CPU. Once dependencies are installed, the
 application runs offline with synthetic inputs, ephemeral keys, and no cloud credentials.
 
-## Run locally
+## Run on Windows
+
+1. Install [64-bit Python](https://www.python.org/downloads/windows/) 3.11–3.14.
+   Keep the Python launcher enabled during setup.
+2. Download or clone the repository and open its folder in File Explorer. If you
+   downloaded a ZIP, extract it first.
+3. Double-click **Start-QuantumShield.cmd**. The first run creates a Python environment
+   in the project folder and downloads the dependencies. Keep the command window open.
+4. If a browser tab does not open, use the local URL printed in the command window.
+   The usual address is [http://127.0.0.1:8501](http://127.0.0.1:8501). Press **Ctrl+C**
+   in the command window to stop the lab.
+
+## Run from a terminal
 
 Use 64-bit CPython 3.11–3.14 on Windows x86-64, Linux with glibc 2.34 or newer, or a
 supported macOS build. Run these commands from the repository directory.
 
 ```powershell
 python -m venv .venv
+.\.venv\Scripts\python -m pip install --upgrade "pip>=26.2"
 .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python -m streamlit run app.py
 ```
@@ -29,20 +44,25 @@ docker compose up --build
 docker compose down
 ```
 
+If that port is already in use, set `$env:QUANTUMSHIELD_PORT = "18501"` in PowerShell
+before starting Compose, then open the new port in your browser. In a POSIX shell,
+use `QUANTUMSHIELD_PORT=18501 docker compose up --build`.
+
 ## Five-minute portfolio walkthrough
 
 | Lab | What to run | What to look for |
 | --- | --- | --- |
 | Fundamentals | Prepare a Bell pair. Try a single qubit in the plus state with a Z gate and switch the measurement basis to X. | Bell outcomes are 00 and 11. Z maps the plus state to the minus state, which yields 1 in the X-basis readout. |
 | Quantum algorithms | Run Shor with 21, then run Grover on three qubits with the marked index 5 and compare zero, two, and five iterations. | Order 6 yields factors 3 and 7. Grover's ideal target probability moves from 12.5% at zero iterations to about 94.5% at two, then falls as the circuit overshoots. |
-| Cryptography benchmarks | Run the key establishment and digital signature suites. | Compare latency and public artifact sizes. ML-KEM-768 emits a 1,088-byte ciphertext. ML-DSA-65 and SLH-DSA-SHA2-128f emit 3,309-byte and 17,088-byte signatures. |
-| Migration readiness | Open the fictional inventory and compare 10- and 25-year scenarios. Export the 10-year report. | Urgent entries drop from two to one. A public API retains urgency because of its criticality, public exposure, and unplanned migration. |
+| Cryptography benchmarks | Pick Key establishment, click **Run benchmark**, and try the logarithmic scale. Run the Digital signatures suite next. | Compare X25519, ML-KEM, and the hybrid exchange. Hybrid public shares total 1,216 bytes on the initiator side and 1,120 bytes on the responder side. |
+| Migration readiness | Start at 10 years. Filter for **Retention overlaps horizon**, then move the slider to 25 years. Download both reports. | The default inventory has 120 fictional assets across 121 cryptographic uses. Urgent uses move from 34 to 9 and the overlap count from 25 to 0. Reports include the full inventory. |
 
-[Sample migration report](docs/sample_assessment.csv) · [Architecture and methodology](docs/methodology.md)
+[Screenshot gallery and verification report](docs/completion-report.md) · [Sample migration report](docs/sample_assessment.csv) · [Architecture and methodology](docs/methodology.md) · [Threat model](docs/threat-model.md)
 
-![Actual lab output showing Bell-state measurement, Shor phase peaks for 21, and Grover's iteration curve](docs/simulation-results.png)
+![QuantumShield dashboard overview in the local Streamlit app](docs/screenshots/01-overview.png)
 
-The sampled values above use 1,024 Aer shots and seed 42.
+The [quantum results figure](docs/simulation-results.png) compares Bell-state measurements,
+Shor phase peaks, and Grover's iteration curve. Its sampled values use 1,024 Aer shots and seed 42.
 
 ## Engineering scope
 
@@ -54,10 +74,11 @@ The sampled values above use 1,024 Aer shots and seed 42.
   space with an ideal iteration curve and observed measurements.
 - **Cryptography.** Python Cryptography provides AES-256-GCM, X25519, RSA-PSS, and
   Ed25519. Python's standard library provides SHA-256. `pqcrypto` implements ML-KEM-768,
-  ML-DSA-65, and SLH-DSA-SHA2-128f. Each suite reports the median and 95th percentile
+  ML-DSA-65, and SLH-DSA-SHA2-128f. The hybrid demonstration derives a matching key
+  on two simulated peers using X25519 and ML-KEM-768. Each suite reports the median and 95th percentile
   and verifies round trips, signature checks, or tamper behavior.
 - **Readiness.** A bounded UTF-8 inventory flows through schema validation, risk
-  prioritization, and CSV export. The planning model accounts for protection lifetime,
+  prioritization, plus detailed CSV and executive Markdown exports. The planning model accounts for protection lifetime,
   migration lead time, exposure, criticality, and transition status.
 
 The simulation uses ideal gates and deliberately small problem sizes. Results demonstrate
@@ -73,7 +94,7 @@ Run the following in the activated project virtual environment.
 python -m pip install --upgrade "pip>=26.2"
 python -m pip install -r requirements-dev.txt
 python -m pip check
-python -m pytest -q
+python -m pytest -q --cov=app --cov=quantumshield --cov-branch --cov-report=term-missing
 ruff check .
 ruff format --check .
 bandit -r quantumshield app.py
@@ -95,3 +116,4 @@ uncommitted work can use `gitleaks dir . --redact` from a clean copy of the proj
 - [FIPS 204, ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
 - [FIPS 205, SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
 - [NIST IR 8547, Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/final)
+- [RFC 10024, Hybrid key agreement for TLS 1.3](https://datatracker.ietf.org/doc/html/rfc10024)

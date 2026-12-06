@@ -1,0 +1,25 @@
+suite,samples,payload_bytes,algorithm,operation,median_us,p95_us
+Classical primitives,20,16384,AES-256-GCM,Generate key,3.3499999999999996,3.6100000000000017
+Classical primitives,20,16384,AES-256-GCM,Encrypt + generate nonce,30.1,323.37000000000023
+Classical primitives,20,16384,AES-256-GCM,Authenticated decrypt,26.4,225.17000000000027
+Classical primitives,20,16384,SHA-256,Digest,167.45,3022.845000000001
+Key establishment,20,,X25519,Generate keypair,53.4,55.745000000000005
+Key establishment,20,,X25519,Derive peer secret,87.80000000000001,92.10000000000001
+Key establishment,20,,ML-KEM-768,Generate keypair,99.95,112.28
+Key establishment,20,,ML-KEM-768,Encapsulate,124.2,180.815
+Key establishment,20,,ML-KEM-768,Decapsulate,160.25,196.27
+Key establishment,20,,X25519 + ML-KEM-768,Prepare initiator offer,156.55,187.0800000000001
+Key establishment,20,,X25519 + ML-KEM-768,Respond and derive,266.25,357.4700000000001
+Key establishment,20,,X25519 + ML-KEM-768,Finish and derive,261.95,542.5250000000001
+Digital signatures,20,16384,RSA-2048-PSS,Generate keypair,57785.55,142597.76
+Digital signatures,20,16384,RSA-2048-PSS,Sign,772.2,1124.73
+Digital signatures,20,16384,RSA-2048-PSS,Verify,80.0,94.465
+Digital signatures,20,16384,Ed25519,Generate keypair,54.2,66.77000000000001
+Digital signatures,20,16384,Ed25519,Sign,142.15,191.54
+Digital signatures,20,16384,Ed25519,Verify,188.65,252.93000000000004
+Digital signatures,20,16384,ML-DSA-65,Generate keypair,368.85,481.77500000000003
+Digital signatures,20,16384,ML-DSA-65,Sign,14161.45,15445.17
+Digital signatures,20,16384,ML-DSA-65,Verify,364.54999999999995,382.67
+Digital signatures,20,16384,SLH-DSA-SHA2-128f,Generate keypair,3606.15,4265.085000000001
+Digital signatures,20,16384,SLH-DSA-SHA2-128f,Sign,88044.15,102373.51500000001
+Digital signatures,20,16384,SLH-DSA-SHA2-128f,Verify,5122.5,5861.89

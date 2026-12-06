@@ -6,3 +6,117 @@ Archived backups,Data Protection,AES-256,Data encryption,Internal,Critical,15,0,
 Legacy partner tunnel,Network Security,RSA,Key establishment,Partner,High,8,4,Planned
 Partner service pilot,Network Security,ML-KEM-768,Key establishment,Partner,Medium,2,1,Piloting
 Appliance updates,Infrastructure,Unknown,Signature,Internal,High,0,3,Unplanned
+Payment edge 01,Payments Platform,ECDH,Key establishment,Public,Critical,13,4,Planned
+Payment edge 02,Payments Platform,ECDH,Key establishment,Public,Critical,14,5,Piloting
+Payment edge 03,Payments Platform,ECDH,Key establishment,Public,Critical,15,3,Unplanned
+Payment edge 04,Payments Platform,ECDH,Key establishment,Public,Critical,16,4,Planned
+Payment edge 05,Payments Platform,ECDH,Key establishment,Public,Critical,12,5,Piloting
+Payment edge 06,Payments Platform,ECDH,Key establishment,Public,Critical,13,3,Unplanned
+Payment edge 07,Payments Platform,ECDH,Key establishment,Public,Critical,14,4,Planned
+Payment edge 08,Payments Platform,ECDH,Key establishment,Public,Critical,15,5,Piloting
+Payment edge 09,Payments Platform,ECDH,Key establishment,Public,Critical,16,3,Unplanned
+Payment edge 10,Payments Platform,ECDH,Key establishment,Public,Critical,12,4,Planned
+Claims exchange 01,Partner Integration,RSA,Key establishment,Partner,High,8,4,Piloting
+Claims exchange 02,Partner Integration,RSA,Key establishment,Partner,High,9,5,Unplanned
+Claims exchange 03,Partner Integration,RSA,Key establishment,Partner,High,10,3,Planned
+Claims exchange 04,Partner Integration,RSA,Key establishment,Partner,High,11,4,Piloting
+Claims exchange 05,Partner Integration,RSA,Key establishment,Partner,High,7,5,Unplanned
+Claims exchange 06,Partner Integration,RSA,Key establishment,Partner,High,8,3,Planned
+Claims exchange 07,Partner Integration,RSA,Key establishment,Partner,High,9,4,Piloting
+Claims exchange 08,Partner Integration,RSA,Key establishment,Partner,High,10,5,Unplanned
+Claims exchange 09,Partner Integration,RSA,Key establishment,Partner,High,11,3,Planned
+Claims exchange 10,Partner Integration,RSA,Key establishment,Partner,High,7,4,Piloting
+Analytics collector 01,Data Platform,X25519,Key establishment,Internal,Medium,4,3,Unplanned
+Analytics collector 02,Data Platform,X25519,Key establishment,Internal,Medium,5,4,Planned
+Analytics collector 03,Data Platform,X25519,Key establishment,Internal,Medium,6,2,Piloting
+Analytics collector 04,Data Platform,X25519,Key establishment,Internal,Medium,7,3,Unplanned
+Analytics collector 05,Data Platform,X25519,Key establishment,Internal,Medium,3,4,Planned
+Analytics collector 06,Data Platform,X25519,Key establishment,Internal,Medium,4,2,Piloting
+Analytics collector 07,Data Platform,X25519,Key establishment,Internal,Medium,5,3,Unplanned
+Analytics collector 08,Data Platform,X25519,Key establishment,Internal,Medium,6,4,Planned
+Analytics collector 09,Data Platform,X25519,Key establishment,Internal,Medium,7,2,Piloting
+Analytics collector 10,Data Platform,X25519,Key establishment,Internal,Medium,3,3,Unplanned
+Device gateway 01,Device Security,ECDH,Key establishment,Public,High,2,2,Planned
+Device gateway 02,Device Security,ECDH,Key establishment,Public,High,3,3,Piloting
+Device gateway 03,Device Security,ECDH,Key establishment,Public,High,4,1,Unplanned
+Device gateway 04,Device Security,ECDH,Key establishment,Public,High,5,2,Planned
+Device gateway 05,Device Security,ECDH,Key establishment,Public,High,1,3,Piloting
+Device gateway 06,Device Security,ECDH,Key establishment,Public,High,2,1,Unplanned
+Device gateway 07,Device Security,ECDH,Key establishment,Public,High,3,2,Planned
+Device gateway 08,Device Security,ECDH,Key establishment,Public,High,4,3,Piloting
+Device gateway 09,Device Security,ECDH,Key establishment,Public,High,5,1,Unplanned
+Device gateway 10,Device Security,ECDH,Key establishment,Public,High,1,2,Planned
+Archive transport 01,Records Management,RSA,Key establishment,Internal,Critical,17,6,Piloting
+Archive transport 02,Records Management,RSA,Key establishment,Internal,Critical,18,7,Unplanned
+Archive transport 03,Records Management,RSA,Key establishment,Internal,Critical,19,5,Planned
+Archive transport 04,Records Management,RSA,Key establishment,Internal,Critical,20,6,Piloting
+Archive transport 05,Records Management,RSA,Key establishment,Internal,Critical,16,7,Unplanned
+Archive transport 06,Records Management,RSA,Key establishment,Internal,Critical,17,5,Planned
+Archive transport 07,Records Management,RSA,Key establishment,Internal,Critical,18,6,Piloting
+Archive transport 08,Records Management,RSA,Key establishment,Internal,Critical,19,7,Unplanned
+Archive transport 09,Records Management,RSA,Key establishment,Internal,Critical,20,5,Planned
+Archive transport 10,Records Management,RSA,Key establishment,Internal,Critical,16,6,Piloting
+Artifact signer 01,Release Integrity,Ed25519,Signature,Partner,High,0,4,Unplanned
+Artifact signer 02,Release Integrity,Ed25519,Signature,Partner,High,0,5,Planned
+Artifact signer 03,Release Integrity,Ed25519,Signature,Partner,High,0,3,Piloting
+Artifact signer 04,Release Integrity,Ed25519,Signature,Partner,High,0,4,Unplanned
+Artifact signer 05,Release Integrity,Ed25519,Signature,Partner,High,0,5,Planned
+Artifact signer 06,Release Integrity,Ed25519,Signature,Partner,High,0,3,Piloting
+Artifact signer 07,Release Integrity,Ed25519,Signature,Partner,High,0,4,Unplanned
+Artifact signer 08,Release Integrity,Ed25519,Signature,Partner,High,0,5,Planned
+Artifact signer 09,Release Integrity,Ed25519,Signature,Partner,High,0,3,Piloting
+Artifact signer 10,Release Integrity,Ed25519,Signature,Partner,High,0,4,Unplanned
+Firmware signing service 01,Device Security,ECDSA,Signature,Internal,Critical,0,6,Planned
+Firmware signing service 02,Device Security,ECDSA,Signature,Internal,Critical,0,7,Piloting
+Firmware signing service 03,Device Security,ECDSA,Signature,Internal,Critical,0,5,Unplanned
+Firmware signing service 04,Device Security,ECDSA,Signature,Internal,Critical,0,6,Planned
+Firmware signing service 05,Device Security,ECDSA,Signature,Internal,Critical,0,7,Piloting
+Firmware signing service 06,Device Security,ECDSA,Signature,Internal,Critical,0,5,Unplanned
+Firmware signing service 07,Device Security,ECDSA,Signature,Internal,Critical,0,6,Planned
+Firmware signing service 08,Device Security,ECDSA,Signature,Internal,Critical,0,7,Piloting
+Firmware signing service 09,Device Security,ECDSA,Signature,Internal,Critical,0,5,Unplanned
+Recovery vault 01,Continuity Engineering,AES-256,Data encryption,Internal,High,14,0,Deployed
+Recovery vault 02,Continuity Engineering,AES-256,Data encryption,Internal,High,15,0,Deployed
+Recovery vault 03,Continuity Engineering,AES-256,Data encryption,Internal,High,16,0,Deployed
+Recovery vault 04,Continuity Engineering,AES-256,Data encryption,Internal,High,17,0,Deployed
+Recovery vault 05,Continuity Engineering,AES-256,Data encryption,Internal,High,13,0,Deployed
+Recovery vault 06,Continuity Engineering,AES-256,Data encryption,Internal,High,14,0,Deployed
+Recovery vault 07,Continuity Engineering,AES-256,Data encryption,Internal,High,15,0,Deployed
+Recovery vault 08,Continuity Engineering,AES-256,Data encryption,Internal,High,16,0,Deployed
+Recovery vault 09,Continuity Engineering,AES-256,Data encryption,Internal,High,17,0,Deployed
+File integrity service 01,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 02,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 03,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 04,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 05,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 06,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 07,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 08,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+File integrity service 09,Storage Engineering,SHA-256,Digest,Internal,Low,0,0,Deployed
+Legacy vendor interface 01,Vendor Security,Unknown,Key establishment,Partner,High,5,4,Piloting
+Legacy vendor interface 02,Vendor Security,Unknown,Key establishment,Partner,High,6,5,Deployed
+Legacy vendor interface 03,Vendor Security,Unknown,Key establishment,Partner,High,7,3,Planned
+Legacy vendor interface 04,Vendor Security,Unknown,Key establishment,Partner,High,8,4,Piloting
+Legacy vendor interface 05,Vendor Security,Unknown,Key establishment,Partner,High,4,5,Deployed
+Legacy vendor interface 06,Vendor Security,Unknown,Key establishment,Partner,High,5,3,Planned
+Legacy vendor interface 07,Vendor Security,Unknown,Key establishment,Partner,High,6,4,Piloting
+Legacy vendor interface 08,Vendor Security,Unknown,Key establishment,Partner,High,7,5,Deployed
+Legacy vendor interface 09,Vendor Security,Unknown,Key establishment,Partner,High,8,3,Planned
+Secure research gateway 01,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,10,2,Deployed
+Secure research gateway 02,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,11,3,Planned
+Secure research gateway 03,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,12,1,Piloting
+Secure research gateway 04,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,13,2,Deployed
+Secure research gateway 05,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,9,3,Planned
+Secure research gateway 06,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,10,1,Piloting
+Secure research gateway 07,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,11,2,Deployed
+Secure research gateway 08,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,12,3,Planned
+Secure research gateway 09,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,13,1,Piloting
+Hybrid access pilot 01,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,8,2,Planned
+Hybrid access pilot 02,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,9,3,Piloting
+Hybrid access pilot 03,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,10,1,Deployed
+Hybrid access pilot 04,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,11,2,Planned
+Hybrid access pilot 05,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,7,3,Piloting
+Hybrid access pilot 06,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,8,1,Deployed
+Hybrid access pilot 07,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,9,2,Planned
+Hybrid access pilot 08,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,10,3,Piloting
+Hybrid access pilot 09,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,11,1,Deployed

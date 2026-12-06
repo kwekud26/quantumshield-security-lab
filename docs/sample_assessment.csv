@@ -1,8 +1,122 @@
-﻿asset,owner,algorithm,use,exposure,criticality,status,protection_years,migration_years,scenario_years,planning_margin_years,score,priority,next_action
-Customer API,Platform Security,ECDH,Key establishment,Public,Critical,Unplanned,12,3,10,-5,15,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
-Legacy partner tunnel,Network Security,RSA,Key establishment,Partner,High,Planned,8,4,10,-2,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
-Appliance updates,Infrastructure,Unknown,Signature,Internal,High,Unplanned,0,3,10,,10,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
-Customer API,Certificate Services,ECDSA,Signature,Public,High,Planned,0,3,10,7,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
-Build provenance,Release Engineering,Ed25519,Signature,Partner,High,Planned,0,5,10,5,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
-Archived backups,Data Protection,AES-256,Data encryption,Internal,Critical,Deployed,15,0,10,,0,Monitor,"Review required security strength, retention, and protocol configuration."
-Partner service pilot,Network Security,ML-KEM-768,Key establishment,Partner,Medium,Piloting,2,1,10,,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+﻿asset,owner,algorithm,use,exposure,criticality,status,protection_years,migration_years,scenario_years,planning_margin_years,harvest_risk,score,priority,next_action
+Customer API,Platform Security,ECDH,Key establishment,Public,Critical,Unplanned,12,3,10,-5,Retention overlaps horizon,15,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 03,Payments Platform,ECDH,Key establishment,Public,Critical,Unplanned,15,3,10,-8,Retention overlaps horizon,15,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 06,Payments Platform,ECDH,Key establishment,Public,Critical,Unplanned,13,3,10,-6,Retention overlaps horizon,15,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 09,Payments Platform,ECDH,Key establishment,Public,Critical,Unplanned,16,3,10,-9,Retention overlaps horizon,15,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 01,Payments Platform,ECDH,Key establishment,Public,Critical,Planned,13,4,10,-7,Retention overlaps horizon,14,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 04,Payments Platform,ECDH,Key establishment,Public,Critical,Planned,16,4,10,-10,Retention overlaps horizon,14,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 07,Payments Platform,ECDH,Key establishment,Public,Critical,Planned,14,4,10,-8,Retention overlaps horizon,14,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 10,Payments Platform,ECDH,Key establishment,Public,Critical,Planned,12,4,10,-6,Retention overlaps horizon,14,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 02,Records Management,RSA,Key establishment,Internal,Critical,Unplanned,18,7,10,-15,Retention overlaps horizon,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 05,Records Management,RSA,Key establishment,Internal,Critical,Unplanned,16,7,10,-13,Retention overlaps horizon,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 08,Records Management,RSA,Key establishment,Internal,Critical,Unplanned,19,7,10,-16,Retention overlaps horizon,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 02,Partner Integration,RSA,Key establishment,Partner,High,Unplanned,9,5,10,-4,Migration window closing,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 05,Partner Integration,RSA,Key establishment,Partner,High,Unplanned,7,5,10,-2,Migration window closing,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 08,Partner Integration,RSA,Key establishment,Partner,High,Unplanned,10,5,10,-5,Retention overlaps horizon,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 02,Payments Platform,ECDH,Key establishment,Public,Critical,Piloting,14,5,10,-9,Retention overlaps horizon,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 05,Payments Platform,ECDH,Key establishment,Public,Critical,Piloting,12,5,10,-7,Retention overlaps horizon,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Payment edge 08,Payments Platform,ECDH,Key establishment,Public,Critical,Piloting,15,5,10,-10,Retention overlaps horizon,13,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 03,Records Management,RSA,Key establishment,Internal,Critical,Planned,19,5,10,-14,Retention overlaps horizon,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 06,Records Management,RSA,Key establishment,Internal,Critical,Planned,17,5,10,-12,Retention overlaps horizon,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 09,Records Management,RSA,Key establishment,Internal,Critical,Planned,20,5,10,-15,Retention overlaps horizon,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 03,Partner Integration,RSA,Key establishment,Partner,High,Planned,10,3,10,-3,Retention overlaps horizon,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 06,Partner Integration,RSA,Key establishment,Partner,High,Planned,8,3,10,-1,Migration window closing,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 09,Partner Integration,RSA,Key establishment,Partner,High,Planned,11,3,10,-4,Retention overlaps horizon,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Legacy partner tunnel,Network Security,RSA,Key establishment,Partner,High,Planned,8,4,10,-2,Migration window closing,12,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Analytics collector 04,Data Platform,X25519,Key establishment,Internal,Medium,Unplanned,7,3,10,0,Migration window closing,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 01,Records Management,RSA,Key establishment,Internal,Critical,Piloting,17,6,10,-13,Retention overlaps horizon,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 04,Records Management,RSA,Key establishment,Internal,Critical,Piloting,20,6,10,-16,Retention overlaps horizon,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 07,Records Management,RSA,Key establishment,Internal,Critical,Piloting,18,6,10,-14,Retention overlaps horizon,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archive transport 10,Records Management,RSA,Key establishment,Internal,Critical,Piloting,16,6,10,-12,Retention overlaps horizon,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 01,Partner Integration,RSA,Key establishment,Partner,High,Piloting,8,4,10,-2,Migration window closing,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 04,Partner Integration,RSA,Key establishment,Partner,High,Piloting,11,4,10,-5,Retention overlaps horizon,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 07,Partner Integration,RSA,Key establishment,Partner,High,Piloting,9,4,10,-3,Migration window closing,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Claims exchange 10,Partner Integration,RSA,Key establishment,Partner,High,Piloting,7,4,10,-1,Migration window closing,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Device gateway 04,Device Security,ECDH,Key establishment,Public,High,Planned,5,2,10,3,Within planning window,11,Urgent,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Legacy vendor interface 01,Vendor Security,Unknown,Key establishment,Partner,High,Piloting,5,4,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 02,Vendor Security,Unknown,Key establishment,Partner,High,Deployed,6,5,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 03,Vendor Security,Unknown,Key establishment,Partner,High,Planned,7,3,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 04,Vendor Security,Unknown,Key establishment,Partner,High,Piloting,8,4,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 05,Vendor Security,Unknown,Key establishment,Partner,High,Deployed,4,5,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 06,Vendor Security,Unknown,Key establishment,Partner,High,Planned,5,3,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 07,Vendor Security,Unknown,Key establishment,Partner,High,Piloting,6,4,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 08,Vendor Security,Unknown,Key establishment,Partner,High,Deployed,7,5,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Legacy vendor interface 09,Vendor Security,Unknown,Key establishment,Partner,High,Planned,8,3,10,,Unknown protection,11,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Analytics collector 08,Data Platform,X25519,Key establishment,Internal,Medium,Planned,6,4,10,0,Migration window closing,10,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Appliance updates,Infrastructure,Unknown,Signature,Internal,High,Unplanned,0,3,10,,Outside scope,10,Discover,"Identify the deployed primitive, parameters, protocol, and crypto provider."
+Device gateway 03,Device Security,ECDH,Key establishment,Public,High,Unplanned,4,1,10,5,Within planning window,10,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Device gateway 06,Device Security,ECDH,Key establishment,Public,High,Unplanned,2,1,10,7,Within planning window,10,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Device gateway 08,Device Security,ECDH,Key establishment,Public,High,Piloting,4,3,10,3,Within planning window,10,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Device gateway 09,Device Security,ECDH,Key establishment,Public,High,Unplanned,5,1,10,4,Within planning window,10,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Analytics collector 01,Data Platform,X25519,Key establishment,Internal,Medium,Unplanned,4,3,10,3,Within planning window,9,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Analytics collector 07,Data Platform,X25519,Key establishment,Internal,Medium,Unplanned,5,3,10,2,Within planning window,9,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Artifact signer 01,Release Integrity,Ed25519,Signature,Partner,High,Unplanned,0,4,10,6,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Artifact signer 04,Release Integrity,Ed25519,Signature,Partner,High,Unplanned,0,4,10,6,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Artifact signer 07,Release Integrity,Ed25519,Signature,Partner,High,Unplanned,0,4,10,6,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Artifact signer 10,Release Integrity,Ed25519,Signature,Partner,High,Unplanned,0,4,10,6,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Customer API,Certificate Services,ECDSA,Signature,Public,High,Planned,0,3,10,7,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Device gateway 01,Device Security,ECDH,Key establishment,Public,High,Planned,2,2,10,6,Within planning window,9,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Device gateway 07,Device Security,ECDH,Key establishment,Public,High,Planned,3,2,10,5,Within planning window,9,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Device gateway 10,Device Security,ECDH,Key establishment,Public,High,Planned,1,2,10,7,Within planning window,9,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Firmware signing service 02,Device Security,ECDSA,Signature,Internal,Critical,Piloting,0,7,10,3,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Firmware signing service 03,Device Security,ECDSA,Signature,Internal,Critical,Unplanned,0,5,10,5,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Firmware signing service 05,Device Security,ECDSA,Signature,Internal,Critical,Piloting,0,7,10,3,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Firmware signing service 06,Device Security,ECDSA,Signature,Internal,Critical,Unplanned,0,5,10,5,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Firmware signing service 08,Device Security,ECDSA,Signature,Internal,Critical,Piloting,0,7,10,3,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Firmware signing service 09,Device Security,ECDSA,Signature,Internal,Critical,Unplanned,0,5,10,5,Outside scope,9,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Analytics collector 02,Data Platform,X25519,Key establishment,Internal,Medium,Planned,5,4,10,1,Within planning window,8,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Analytics collector 05,Data Platform,X25519,Key establishment,Internal,Medium,Planned,3,4,10,3,Within planning window,8,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Artifact signer 02,Release Integrity,Ed25519,Signature,Partner,High,Planned,0,5,10,5,Outside scope,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Artifact signer 05,Release Integrity,Ed25519,Signature,Partner,High,Planned,0,5,10,5,Outside scope,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Artifact signer 08,Release Integrity,Ed25519,Signature,Partner,High,Planned,0,5,10,5,Outside scope,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Build provenance,Release Engineering,Ed25519,Signature,Partner,High,Planned,0,5,10,5,Outside scope,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Device gateway 02,Device Security,ECDH,Key establishment,Public,High,Piloting,3,3,10,4,Within planning window,8,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Device gateway 05,Device Security,ECDH,Key establishment,Public,High,Piloting,1,3,10,6,Within planning window,8,High,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Firmware signing service 01,Device Security,ECDSA,Signature,Internal,Critical,Planned,0,6,10,4,Outside scope,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Firmware signing service 04,Device Security,ECDSA,Signature,Internal,Critical,Planned,0,6,10,4,Outside scope,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Firmware signing service 07,Device Security,ECDSA,Signature,Internal,Critical,Planned,0,6,10,4,Outside scope,8,High,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Analytics collector 03,Data Platform,X25519,Key establishment,Internal,Medium,Piloting,6,2,10,2,Within planning window,7,Plan,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Analytics collector 09,Data Platform,X25519,Key establishment,Internal,Medium,Piloting,7,2,10,1,Within planning window,7,Plan,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Analytics collector 10,Data Platform,X25519,Key establishment,Internal,Medium,Unplanned,3,3,10,4,Within planning window,7,Plan,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Artifact signer 03,Release Integrity,Ed25519,Signature,Partner,High,Piloting,0,3,10,7,Outside scope,7,Plan,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Artifact signer 06,Release Integrity,Ed25519,Signature,Partner,High,Piloting,0,3,10,7,Outside scope,7,Plan,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Artifact signer 09,Release Integrity,Ed25519,Signature,Partner,High,Piloting,0,3,10,7,Outside scope,7,Plan,"Pilot PQ signing and verify trust chain, verifier, and rollback compatibility."
+Analytics collector 06,Data Platform,X25519,Key establishment,Internal,Medium,Piloting,4,2,10,4,Within planning window,5,Plan,Confirm protocol and vendor support for PQ or approved hybrid key exchange.
+Archived backups,Data Protection,AES-256,Data encryption,Internal,Critical,Deployed,15,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 01,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 02,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 03,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 04,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 05,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 06,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 07,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 08,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+File integrity service 09,Storage Engineering,SHA-256,Digest,Internal,Low,Deployed,0,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Hybrid access pilot 01,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Planned,8,2,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 02,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Piloting,9,3,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 03,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Deployed,10,1,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 04,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Planned,11,2,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 05,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Piloting,7,3,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 06,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Deployed,8,1,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 07,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Planned,9,2,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 08,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Piloting,10,3,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Hybrid access pilot 09,Network Modernization,X25519 + ML-KEM-768,Key establishment,Public,High,Deployed,11,1,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Partner service pilot,Network Security,ML-KEM-768,Key establishment,Partner,Medium,Piloting,2,1,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Recovery vault 01,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,14,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 02,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,15,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 03,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,16,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 04,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,17,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 05,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,13,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 06,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,14,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 07,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,15,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 08,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,16,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Recovery vault 09,Continuity Engineering,AES-256,Data encryption,Internal,High,Deployed,17,0,10,,Outside scope,0,Monitor,"Review required security strength, retention, and protocol configuration."
+Secure research gateway 01,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Deployed,10,2,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 02,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Planned,11,3,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 03,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Piloting,12,1,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 04,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Deployed,13,2,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 05,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Planned,9,3,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 06,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Piloting,10,1,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 07,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Deployed,11,2,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 08,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Planned,12,3,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."
+Secure research gateway 09,Research Networks,ML-KEM-768,Key establishment,Partner,Medium,Piloting,13,1,10,,Verify fallback,0,Validate,"Verify interoperability, operational controls, and any classical fallback."

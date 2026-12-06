@@ -7,9 +7,10 @@ flowchart LR
     Circuits --> Aer[Aer CPU sampling]
     Circuits --> Exact[Statevector probabilities]
     App --> Crypto[Cryptography and pqcrypto]
+    Crypto --> Hybrid[In-process initiator and responder]
     App --> Inventory[CSV validation]
     Inventory --> Model[Migration scoring]
-    Model --> Report[Assessment CSV]
+    Model --> Report[Assessment CSV and executive summary]
 ```
 
 | Component | Responsibility |
@@ -61,8 +62,18 @@ X25519 and ML-KEM are compared as ways to establish a shared secret. X25519 need
 public key exchange. ML-KEM sends an encapsulation ciphertext to the holder of the
 decapsulation key. A modified ML-KEM ciphertext of the correct length triggers implicit
 rejection and produces an unrelated secret. These primitives are exercised on their own.
-Protocol authentication and negotiated hybrid configurations require their own deployment
-and interoperability analysis.
+The hybrid demonstration combines ephemeral X25519 and ML-KEM-768. Public shares
+follow the component order used in RFC 10024. The lab takes the ML-KEM shared secret
+followed by the X25519 shared secret as input to HKDF-SHA-256. A digest of the fixed-format
+public transcript and a lab-specific label bind the derived key to this exchange.
+Both sides independently derive a 32-byte key. The responder seals a synthetic
+message with AES-GCM, and the initiator opens it. Independent substitutions of the
+ML-KEM ciphertext and the X25519 responder share lead to rejection in the local
+confirmation check. Hybrid timings measure initiator setup, responder derivation,
+and initiator completion. AES-GCM confirmation runs outside the timed operations.
+The lab implements the exchange in memory with a distinct key derivation context.
+TLS negotiation, certificates, peer authentication, and interoperability require a
+real TLS stack. [RFC 10024](https://datatracker.ietf.org/doc/html/rfc10024)
 
 ## Readiness scoring
 
@@ -73,7 +84,7 @@ accept 1–100 printable characters. The two year fields accept integers from 0 
 
 | Field | Accepted values |
 | --- | --- |
-| `algorithm` | RSA, ECDH, X25519, ECDSA, Ed25519, AES-128, AES-256, SHA-256, ML-KEM-768, ML-DSA-65, SLH-DSA, Unknown |
+| `algorithm` | RSA, ECDH, X25519, ECDSA, Ed25519, AES-128, AES-256, SHA-256, ML-KEM-768, X25519 + ML-KEM-768, ML-DSA-65, SLH-DSA, Unknown |
 | `use` | Key establishment, Signature, Data encryption, Digest (compatible with algorithm) |
 | `exposure` | Internal, Partner, Public |
 | `criticality` | Low, Medium, High, Critical |
@@ -96,10 +107,28 @@ signature track does not model long-term validation of historical signatures.
 
 Scores of 11 or higher are Urgent, 8–10 are High, and lower scores are Plan. Unknown
 algorithms enter Discover with a rank of 8 plus exposure and criticality. Standardized
-PQ entries enter Validate and symmetric encryption and digest entries enter Monitor.
+PQ entries and the supported hybrid combination enter Validate. Symmetric encryption
+and digest entries enter Monitor.
 The latter two categories receive a score of zero. A legacy entry marked Deployed
 still merits checking whether a classical path or fallback is negotiable. These weights
 and thresholds are an educational policy defined by the lab.
+
+### Harvest-now-decrypt-later indicators
+
+| Indicator | Rule |
+| --- | --- |
+| Retention overlaps horizon | Classical key establishment protects data whose remaining sensitive lifetime reaches the scenario horizon |
+| Migration window closing | For classical key establishment with positive remaining retention, today's data ages out before the horizon, but retention plus lead time reaches it |
+| Within planning window | For classical key establishment with positive remaining retention, both terms fit within the horizon |
+| Unknown protection | Key establishment primitive requires discovery |
+| Verify fallback | The declared standardized or hybrid key establishment path needs operational validation |
+| Outside scope | Other cryptographic uses or classical key establishment with zero remaining confidentiality time |
+
+The evidence is a planning indicator for hypothetical passive collection and future
+decryption. Exposure affects prioritization without asserting whether traffic is
+actually collectable. The sample models 120 distinct fictional assets and 121
+cryptographic uses, with one API using separate key-establishment and signature
+primitives. Dashboard filters affect the table. Both reports cover the full inventory.
 
 ## Local security boundaries
 
@@ -110,3 +139,4 @@ Keys are generated in memory, public artifact sizes are recorded, and private ma
 and shared secrets are never exported. The Docker image runs with a non-root user and
 Compose removes Linux capabilities. Dependency resolution, container builds, and
 vulnerability database queries use network access during setup or verification.
+See the [threat model](threat-model.md) for assumptions, mitigations, and limitations.
