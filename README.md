@@ -50,16 +50,22 @@ use `QUANTUMSHIELD_PORT=18501 docker compose up --build`.
 
 ## Five-minute portfolio walkthrough
 
+Start in **Executive Overview** and select **Start guided demo**. The five-step tour
+walks through a Bell pair, the quantum algorithms, hybrid key establishment, a risk
+scenario, and report downloads. The synthetic inventory is ready when you open the app.
+
 | Lab | What to run | What to look for |
 | --- | --- | --- |
-| Fundamentals | Prepare a Bell pair. Try a single qubit in the plus state with a Z gate and switch the measurement basis to X. | Bell outcomes are 00 and 11. Z maps the plus state to the minus state, which yields 1 in the X-basis readout. |
+| Quantum Computing Lab | Prepare a Bell pair. Try a single qubit in the plus state with a Z gate and switch the measurement basis to X. | Bell outcomes are 00 and 11. Z maps the plus state to the minus state, which yields 1 in the X-basis readout. |
 | Quantum algorithms | Run Shor with 21, then run Grover on three qubits with the marked index 5 and compare zero, two, and five iterations. | Order 6 yields factors 3 and 7. Grover's ideal target probability moves from 12.5% at zero iterations to about 94.5% at two, then falls as the circuit overshoots. |
-| Cryptography benchmarks | Pick Key establishment, click **Run benchmark**, and try the logarithmic scale. Run the Digital signatures suite next. | Compare X25519, ML-KEM, and the hybrid exchange. Hybrid public shares total 1,216 bytes on the initiator side and 1,120 bytes on the responder side. |
-| Migration readiness | Start at 10 years. Filter for **Retention overlaps horizon**, then move the slider to 25 years. Download both reports. | The default inventory has 120 fictional assets across 121 cryptographic uses. Urgent uses move from 34 to 9 and the overlap count from 25 to 0. Reports include the full inventory. |
+| Hybrid Key Establishment | Select **Run hybrid exchange**, then open **Cryptography Benchmarks** to compare the timing with the standalone methods. | The peers derived matching keys. Hybrid public shares total 1,216 bytes for the initiator and 1,120 bytes for the responder. |
+| Enterprise Risk Assessment | Start at 10 years. Filter for **Retention overlaps horizon**, then move the slider to 25 years. Open the **Migration Roadmap** to review owner queues. | The synthetic inventory has 120 assets across 121 uses. Urgent uses move from 34 to 9 and retention overlaps from 25 to 0. |
 
-[Screenshot gallery and verification report](docs/completion-report.md) · [Sample migration report](docs/sample_assessment.csv) · [Architecture and methodology](docs/methodology.md) · [Threat model](docs/threat-model.md)
+[UI/UX audit and before-and-after screenshots](docs/ui-review.md) · [v1.0.0 verification report](docs/completion-report.md) · [Sample migration report](docs/sample_assessment.csv) · [Architecture and methodology](docs/methodology.md) · [Threat model](docs/threat-model.md)
 
-![QuantumShield dashboard overview in the local Streamlit app](docs/screenshots/01-overview.png)
+![QuantumShield executive overview with five assessment metrics, algorithm distribution, and a migration-priority heatmap](docs/ui-review/after-overview-desktop.png)
+
+[Tablet overview](docs/ui-review/after-overview-tablet.png) · [Mobile overview](docs/ui-review/after-overview-mobile.png) · [Guided lab](docs/ui-review/after-guided-lab.png)
 
 The [quantum results figure](docs/simulation-results.png) compares Bell-state measurements,
 Shor phase peaks, and Grover's iteration curve. Its sampled values use 1,024 Aer shots and seed 42.

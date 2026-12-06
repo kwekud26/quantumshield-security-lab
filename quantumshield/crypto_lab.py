@@ -262,3 +262,11 @@ def run_benchmark(suite: str, repeats: int, payload_bytes: int) -> BenchmarkResu
         _classical_signatures(benchmark, data)
         _pq_signatures(benchmark, data)
     return benchmark.result
+
+
+def run_hybrid_benchmark(repeats: int) -> BenchmarkResult:
+    if not 3 <= repeats <= 30:
+        raise ValueError("Choose between 3 and 30 samples.")
+    benchmark = Benchmark(repeats)
+    _hybrid_establishment(benchmark)
+    return benchmark.result

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="QuantumShield mark">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#132837" stroke="#2c5360" stroke-width="2"/>
+  <path d="M32 11 50 18v13c0 11-8 18-18 22-10-4-18-11-18-22V18z" fill="none" stroke="#62ead5" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="m24 35 8-11 8 11M24 35h16" fill="none" stroke="#62ead5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="24" r="3.1" fill="#f1fafb"/>
+  <circle cx="24" cy="35" r="3.1" fill="#62ead5"/>
+  <circle cx="40" cy="35" r="3.1" fill="#62ead5"/>
+</svg>

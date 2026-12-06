@@ -4,7 +4,6 @@ import platform
 from dataclasses import asdict
 from importlib.metadata import version
 from math import asin, floor, pi, sqrt
-from pathlib import Path
 from threading import RLock
 
 import matplotlib.pyplot as plt
@@ -13,7 +12,7 @@ import plotly.express as px
 import streamlit as st
 from qiskit.quantum_info import Statevector
 
-from quantumshield.crypto_lab import SUITES, run_benchmark
+from quantumshield.crypto_lab import HYBRID, SUITES, run_benchmark, run_hybrid_benchmark
 from quantumshield.quantum import (
     FUNDAMENTALS,
     GATES,
@@ -29,62 +28,48 @@ from quantumshield.quantum import (
     shor_case,
     simulate,
 )
-from quantumshield.readiness import (
-    ALGORITHMS,
-    HARVEST_LEVELS,
-    PRIORITIES,
-    assess,
-    asset_count,
-    export_findings,
-    export_summary,
-    parse_inventory,
-    spreadsheet_text,
+from quantumshield.workspace import (
+    ALGORITHMS_PAGE,
+    ASSETS,
+    BENCHMARKS,
+    CHART_CONFIG,
+    EXECUTIVE,
+    HELP,
+    HYBRID_PAGE,
+    LAB,
+    NAV,
+    REPORTS,
+    RISK,
+    ROADMAP_PAGE,
+    brand,
+    executive_page,
+    guide,
+    header,
+    help_page,
+    reports_page,
+    risk_page,
+    roadmap_page,
 )
 
-SAMPLE = Path(__file__).resolve().parent / "data" / "sample_inventory.csv"
 PLOT_LOCK = RLock()
 COLORS = ["#36D4BE", "#87A9E8", "#FFBE74", "#CCACE9"]
-RISK_COLORS = dict(
-    zip(PRIORITIES, ("#FA8E97", "#FFBE74", "#EBDC92", "#BDACE9", "#36D4BE", "#87A9E8"), strict=True)
-)
-
-
-def home() -> None:
-    st.title("QuantumShield")
-    st.subheader("Quantum Computing and Post-Quantum Cryptography Security Lab")
-    st.write(
-        "Explore quantum circuits on your CPU, measure cryptographic trade-offs, "
-        "and prioritize a post-quantum migration with a synthetic asset inventory."
-    )
-    st.divider()
-    cols = st.columns(3)
-    inventory = parse_inventory(SAMPLE.read_bytes())
-    cols[0].metric("Quantum execution", "Local CPU", border=True)
-    cols[1].metric("Post-quantum standards", "FIPS 203–205", border=True)
-    cols[2].metric("Fictional assets", len({row.asset for row in inventory}), border=True)
-    st.markdown(
-        """
-        ### Start with the question you want to answer
-
-        | Lab | What to try |
-        | --- | --- |
-        | Fundamentals | Create a Bell pair and compare exact and sampled outcomes. |
-        | Quantum algorithms | Recover factors of 21 or see how Grover overshoots its peak. |
-        | Cryptography benchmarks | Compare signatures by latency and artifact size. |
-        | Migration readiness | Run the sample inventory at two scenario horizons. |
-        """
-    )
-    st.caption("Use the navigation to open a lab. All circuits and payloads are educational.")
 
 
 def circuit_plot(result: Simulation) -> None:
     with st.expander("Circuit diagram", expanded=True), PLOT_LOCK:
         figure = result.measured.draw(output="mpl", style="iqp-dark", fold=18)
         try:
-            st.pyplot(figure, width="content")
+            st.pyplot(
+                figure,
+                width="content",
+                alt=f"Circuit diagram for {result.measured.num_qubits} qubits. "
+                "A text version follows.",
+            )
         finally:
             plt.close(figure)
     st.caption("Displayed bit strings put the highest-index classical bit on the left.")
+    with st.expander("Read the circuit as text"):
+        st.code(str(result.measured.draw(output="text", fold=72)), language=None)
 
 
 def plot_measurement(result: Simulation, shots: int) -> None:
@@ -118,22 +103,45 @@ def plot_measurement(result: Simulation, shots: int) -> None:
     )
     chart.update_xaxes(type="category")
     chart.update_yaxes(tickformat=".0%", range=[0, 1.04])
-    st.plotly_chart(chart, width="stretch", config={"displaylogo": False})
+    st.plotly_chart(
+        chart,
+        width="stretch",
+        config=CHART_CONFIG,
+        alt="Ideal and observed outcome probabilities. A table follows.",
+    )
+    with st.expander("View measurement data"):
+        st.table(pd.DataFrame(rows), hide_index=True)
 
 
 def sampling_controls(key: str) -> tuple[int, int]:
     left, right = st.columns(2)
-    shots = left.slider("Measurement shots", 128, MAX_SHOTS, 1024, step=128, key=f"{key}-shots")
-    seed = right.number_input("Random seed", 0, 2**32 - 1, 42, key=f"{key}-seed")
+    shots = left.slider(
+        "Measurement shots",
+        128,
+        MAX_SHOTS,
+        1024,
+        step=128,
+        key=f"{key}-shots",
+        help="How many times the circuit is run and measured.",
+    )
+    seed = right.number_input(
+        "Random seed",
+        0,
+        2**32 - 1,
+        42,
+        key=f"{key}-seed",
+        help="Repeat the same settings and seed to reproduce the sample.",
+    )
     return shots, seed
 
 
 def fundamentals_page() -> None:
-    st.title("Quantum fundamentals")
-    st.write(
+    header(
+        LAB,
         "A classical bit has a definite value of 0 or 1. A pure qubit state assigns "
         "complex amplitudes to both basis states. Measurement samples the squared "
-        "magnitudes. Relative phase changes how amplitudes interfere under later gates."
+        "magnitudes. Relative phase changes how amplitudes interfere under later gates.",
+        page=LAB,
     )
     st.caption(
         "Try the Bell pair first. Each run returns a pair of bits. The chart shows how often "
@@ -264,7 +272,14 @@ def grover_page() -> None:
     )
     chart.add_vline(x=iterations, line_dash="dot", line_color=COLORS[2])
     chart.update_yaxes(tickformat=".0%", range=[0, 1.04])
-    st.plotly_chart(chart, width="stretch", config={"displaylogo": False})
+    st.plotly_chart(
+        chart,
+        width="stretch",
+        config=CHART_CONFIG,
+        alt="Grover's predicted probability by iteration. A data table follows.",
+    )
+    with st.expander("View Grover iteration data"):
+        st.table(curve, hide_index=True)
     st.write(
         "For one marked item, classical exhaustive search takes O(N) checks and idealized "
         "Grover search takes O(√N) oracle queries. For a k-bit key, this suggests a query "
@@ -274,7 +289,11 @@ def grover_page() -> None:
 
 
 def algorithms_page() -> None:
-    st.title("Quantum algorithms")
+    header(
+        ALGORITHMS_PAGE,
+        "Run small demonstrations of two ideas that shape quantum security planning.",
+        page=ALGORITHMS_PAGE,
+    )
     selection = st.segmented_control("Algorithm", ("Shor", "Grover"), default="Shor", required=True)
     if selection == "Shor":
         shor_page()
@@ -283,18 +302,21 @@ def algorithms_page() -> None:
 
 
 def crypto_page() -> None:
-    st.title("Cryptography benchmarks")
-    st.write(
+    header(
+        BENCHMARKS,
         "See how long each method takes on this computer and how many bytes it sends. "
         "Key establishment helps two parties agree on a secret. Signatures help a recipient "
-        "check who signed a message and whether it changed."
+        "check who signed a message and whether it changed.",
+        page=BENCHMARKS,
     )
     with st.form("benchmark"):
         suite = st.selectbox("Benchmark suite", SUITES)
         left, right = st.columns(2)
         repeats = left.slider("Timed samples per operation", 3, 30, 12)
         payload = right.number_input("Payload bytes", 1, 65536, 4096, step=1)
-        submitted = st.form_submit_button("Run benchmark", type="primary")
+        submitted = st.form_submit_button(
+            "Run benchmark", type="primary", icon=":material/play_arrow:"
+        )
     if submitted:
         with st.spinner("Running cryptographic operations…"):
             st.session_state["benchmark_result"] = (
@@ -303,35 +325,8 @@ def crypto_page() -> None:
                 payload,
                 run_benchmark(suite, repeats, payload),
             )
-    if "benchmark_result" in st.session_state:
-        suite, repeats, payload, result = st.session_state["benchmark_result"]
-        st.subheader(suite)
-        payload_note = "" if suite == "Key establishment" else f" · {payload:,} payload bytes"
-        st.caption(f"{repeats} samples per operation{payload_note} · median and 95th percentile")
-        timings = pd.DataFrame([asdict(row) for row in result.timings])
-        chart = px.bar(
-            timings,
-            x="operation",
-            y="median_us",
-            color="algorithm",
-            barmode="group",
-            labels={"operation": "Operation", "median_us": "Median (µs)", "algorithm": "Algorithm"},
-            color_discrete_sequence=COLORS,
-        )
-        if st.toggle("Use a logarithmic latency scale", key="benchmark_log"):
-            chart.update_yaxes(type="log")
-        st.plotly_chart(chart, width="stretch", config={"displaylogo": False})
-        st.dataframe(timings.round(3), hide_index=True)
-        st.subheader("Public artifacts")
-        st.dataframe(pd.DataFrame([asdict(row) for row in result.artifacts]), hide_index=True)
-        st.success(" ".join(result.checks))
-        st.download_button(
-            "Download timings CSV",
-            timings.to_csv(index=False),
-            "quantumshield-benchmark.csv",
-            "text/csv",
-            on_click="ignore",
-        )
+    if latest := st.session_state.get("benchmark_result"):
+        render_benchmark_result(*latest, "benchmark_log")
     with st.expander("Method and security context"):
         st.write(
             "Each operation gets one warm-up. Wall-clock timings include Python and library "
@@ -350,145 +345,110 @@ def crypto_page() -> None:
         )
 
 
-def readiness_page() -> None:
-    st.title("Migration readiness")
-    st.write(
-        "Identify which systems to review first. Harvest now, decrypt later describes "
-        "someone saving encrypted traffic today in the hope they can read it later. "
-        "Change the hypothetical horizon to see which data might still need protection."
+def render_benchmark_result(suite, repeats, payload, result, log_key):
+    st.subheader(suite)
+    payload_note = "" if suite in {"Key establishment", HYBRID} else f" · {payload:,} payload bytes"
+    st.caption(f"{repeats} samples per operation{payload_note} · median and 95th percentile")
+    timings = pd.DataFrame([asdict(row) for row in result.timings])
+    chart = px.bar(
+        timings,
+        x="operation",
+        y="median_us",
+        color="algorithm",
+        barmode="group",
+        labels={"operation": "Operation", "median_us": "Median (µs)", "algorithm": "Algorithm"},
+        color_discrete_sequence=COLORS,
     )
-    sample = SAMPLE.read_bytes()
+    if st.toggle("Use a logarithmic latency scale", key=log_key):
+        chart.update_yaxes(type="log")
+    st.plotly_chart(
+        chart,
+        width="stretch",
+        config=CHART_CONFIG,
+        alt="Median operation timings. Exact values follow in a table.",
+    )
+    st.dataframe(timings.round(3), hide_index=True)
+    st.subheader("Public artifacts")
+    st.dataframe(pd.DataFrame([asdict(row) for row in result.artifacts]), hide_index=True)
+    st.success(" ".join(result.checks))
     st.download_button(
-        "Download sample inventory",
-        sample,
-        "quantumshield-sample.csv",
+        "Download timings CSV",
+        timings.to_csv(index=False),
+        "quantumshield-benchmark.csv",
         "text/csv",
         on_click="ignore",
     )
-    upload = st.file_uploader("Inventory CSV", type="csv", max_upload_size=1)
-    scenario = st.slider("Years until the hypothetical quantum capability", 1, 50, 10)
-    try:
-        assets = parse_inventory(upload.getvalue() if upload is not None else sample)
-    except ValueError as error:
-        st.error(str(error))
-    else:
-        findings = assess(assets, scenario)
-        left, middle, right, last = st.columns(4)
-        left.metric("Distinct assets", asset_count(findings), border=True)
-        middle.metric(
-            "Urgent migrations", sum(row.priority == "Urgent" for row in findings), border=True
+
+
+def hybrid_page() -> None:
+    header(
+        HYBRID_PAGE,
+        "See how a classical exchange and a post-quantum exchange can work together.",
+        page=HYBRID_PAGE,
+    )
+    st.info(
+        "Run the experiment to see two simulated peers derive a matching key. "
+        "The lab then changes each public component to check that the original message "
+        "cannot be opened with the resulting key."
+    )
+    with st.form("hybrid_form"):
+        repeats = st.slider(
+            "Hybrid timing samples",
+            3,
+            30,
+            12,
+            help="Each timed operation has one warm-up before these samples.",
         )
-        overlap = sum(row.harvest_risk == HARVEST_LEVELS[0] for row in findings)
-        right.metric("Retention overlaps horizon", overlap, border=True)
-        last.metric(
-            "Discovery items", sum(row.priority == "Discover" for row in findings), border=True
-        )
-        st.caption(
-            "Showing uploaded inventory." if upload is not None else "Showing fictional assets."
-        )
-        frame = pd.DataFrame([asdict(row) for row in findings])
-        chart_data = frame.groupby("priority").size().reindex(PRIORITIES, fill_value=0)
-        chart = px.bar(
-            chart_data.rename("Uses").reset_index(),
-            x="priority",
-            y="Uses",
-            color="priority",
-            color_discrete_map=RISK_COLORS,
-            labels={"priority": "Migration priority"},
-        )
-        chart.update_layout(showlegend=False, height=260, margin={"t": 16, "b": 10})
-        st.plotly_chart(chart, width="stretch", config={"displaylogo": False})
-        first, second = st.columns(2)
-        priority = first.selectbox("Filter by migration priority", ("All", *PRIORITIES))
-        harvest = second.selectbox("Filter by harvest risk", ("All", *HARVEST_LEVELS))
-        visible = frame
-        if priority != "All":
-            visible = visible.loc[visible["priority"] == priority]
-        if harvest != "All":
-            visible = visible.loc[visible["harvest_risk"] == harvest]
-        st.caption(
-            f"Showing {len(visible)} of {len(frame)} cryptographic uses. Exports include all rows."
-        )
-        st.dataframe(
-            visible.assign(
-                asset=visible["asset"].map(spreadsheet_text),
-                owner=visible["owner"].map(spreadsheet_text),
-            ),
-            hide_index=True,
-            height=360,
-            column_order=(
-                "asset",
-                "priority",
-                "harvest_risk",
-                "algorithm",
-                "planning_margin_years",
-                "next_action",
-                "owner",
-                "use",
-                "exposure",
-                "criticality",
-                "status",
-                "protection_years",
-                "migration_years",
-                "score",
-            ),
-            column_config={
-                "harvest_risk": "Harvest risk",
-                "planning_margin_years": "Margin (years)",
-                "next_action": "Suggested next action",
-            },
-        )
-        detail, summary = st.columns(2)
-        detail.download_button(
-            "Export assessment CSV",
-            export_findings(findings),
-            "quantumshield-assessment.csv",
-            "text/csv",
-            on_click="ignore",
-        )
-        summary.download_button(
-            "Export executive summary",
-            export_summary(findings, scenario),
-            "quantumshield-executive-summary.md",
-            "text/markdown",
-            on_click="ignore",
-        )
-    with st.expander("Scoring and CSV schema"):
+        submitted = st.form_submit_button("Run hybrid exchange", type="primary")
+    if submitted:
+        try:
+            with st.spinner("Exchanging public shares and checking the resulting keys…"):
+                st.session_state["hybrid_result"] = repeats, run_hybrid_benchmark(repeats)
+        except (RuntimeError, ValueError):
+            st.error("The hybrid exchange could not be verified. Run it again to retry.")
+    latest = st.session_state.get("hybrid_result")
+    if latest:
+        samples, result = latest
+        render_benchmark_result(HYBRID, samples, 0, result, "hybrid_log")
         st.write(
-            "Legacy key establishment uses horizon minus protection lifetime and migration lead "
-            "time. Signature planning uses horizon minus migration lead time. A nonpositive "
-            "margin adds four points and a margin of one to three years adds two. Exposure, "
-            "criticality and migration status add points to the legacy baseline of four."
+            "These byte counts help evaluate how an exchange could affect bandwidth. "
+            "Real deployments also need an authenticated protocol and interoperability testing."
         )
-        st.write(
-            "Scores of 11 or higher are Urgent. Scores of 8–10 are High. Lower legacy scores "
-            "are Plan. Unknown algorithms enter Discover. Standardized PQ entries enter "
-            "Validate, and supported symmetric primitives enter Monitor."
+    with st.expander("What the hybrid experiment does"):
+        st.markdown(
+            "1. The initiator prepares an X25519 share and an ML-KEM public key.\n"
+            "2. The responder sends its own X25519 share and an ML-KEM ciphertext.\n"
+            "3. Each peer derives the same key from both secrets and the exchange transcript.\n"
+            "4. A synthetic encrypted message confirms the match. This is a local lab exchange."
         )
-        st.write(
-            "Retention overlaps the horizon when traffic captured today could still be sensitive "
-            "at the scenario date. The migration window closes when retention plus migration "
-            "time reaches that date. Review unknown methods and check whether protected systems "
-            "can fall back to classical methods."
-        )
-        st.caption("Supported algorithm names")
-        st.write(", ".join(ALGORITHMS))
 
 
 def main() -> None:
-    st.set_page_config(page_title="QuantumShield", page_icon="⚛️", layout="wide")
+    st.set_page_config(
+        page_title="QuantumShield",
+        page_icon=str(ASSETS / "mark.svg"),
+        layout="wide",
+        initial_sidebar_state="auto",
+    )
+    st.html(ASSETS / "workspace.css")
+    pages = {
+        EXECUTIVE: executive_page,
+        LAB: fundamentals_page,
+        ALGORITHMS_PAGE: algorithms_page,
+        BENCHMARKS: crypto_page,
+        HYBRID_PAGE: hybrid_page,
+        RISK: risk_page,
+        ROADMAP_PAGE: roadmap_page,
+        REPORTS: reports_page,
+        HELP: help_page,
+    }
     with st.sidebar:
-        st.header("QuantumShield")
-        pages = {
-            "Overview": home,
-            "Fundamentals": fundamentals_page,
-            "Quantum algorithms": algorithms_page,
-            "Cryptography benchmarks": crypto_page,
-            "Migration readiness": readiness_page,
-        }
-        page = st.radio("Lab navigation", tuple(pages))
+        brand()
+        page = st.radio("Workspace navigation", tuple(pages), key=NAV)
         st.divider()
-        st.caption("Local simulation · Synthetic data")
+        st.caption("Local simulations · Synthetic data available")
+    if page == EXECUTIVE:
+        guide(page)
     pages[page]()
 
 
