@@ -1,11 +1,15 @@
 # QuantumShield reporting
 
 Open **Reports** from the sidebar or use **Download Comprehensive Security Report**
-from **Executive Overview**. Choose a type and format, enter an optional title or
-organization, and select the sections to include. Expand **Preview report contents**
-to check the scope before selecting **Generate report**. When the file is ready,
-select the download button. Changing the report configuration requires generation
-again.
+from **Executive Overview**. For the executive summary, select **Executive
+Security Assessment**, accept the default **PDF**, and select **Generate
+report**. The button then says **Download Executive Summary (PDF)**. To get an
+editable copy, choose **Word** and generate it again. The same workspace handles
+detailed assessments, benchmark reports, and migration roadmaps.
+
+Enter an optional title or organization, choose sections, and expand **Preview
+report contents** to check the scope. Changing the report configuration requires
+generation again.
 
 | Report | Results included |
 | --- | --- |
@@ -19,15 +23,19 @@ again.
 | Comprehensive QuantumShield Security Assessment | Current inventory and scenario plus available lab evidence, with a cover and linked contents |
 
 PDF and Word use the same report data. Long tables are capped in the presentation
-formats and say how many rows are shown. Use JSON for structured report data or
-CSV for a flat export that includes each selected table cell as a row with its
-section, table, row number, field, and value. The existing detailed assessment,
-roadmap and benchmark CSV downloads retain their established column layouts.
+formats and say how many rows are shown. Report-builder JSON preserves the
+selected report's sections. Report-builder CSV lists each selected table cell with
+its section, table, row number, field, and value. For flat assessment, roadmap,
+and timing tables, use the dashboard's **Export … raw data** button. These CSV
+exports retain their established columns. The JSON option includes the available
+scenario or benchmark settings. **Download sample inventory (CSV)** supplies
+the template for the local import workflow.
 
-The risk and inventory reports use the full current inventory and the selected
-planning horizon. Existing filtered CSV downloads continue to follow their
-dashboard filters. Technical reports use only data from the current browser
-session. Run an experiment or benchmark first to include its results. A commercial
+Reports use the current planning horizon. The executive, detailed assessment, and
+roadmap shortcuts carry their dashboard filters into the report builder. Clear
+**Use dashboard filters** there to include the entire inventory. The complete
+asset inventory report always uses the full inventory. Technical reports use only
+data from the current browser session. Run the corresponding lab first. A commercial
 migration plan still requires confirmation of protocols, vendors and retention
 policies. These reports offer educational evidence and scenario-based planning
 guidance. They are not certified audits.
@@ -51,3 +59,10 @@ actual lab results from its browser session.
 - [Comprehensive sample in Word](reports/sample-comprehensive-report.docx)
 - [Report builder screenshot](reports/report-builder.png)
 - [Report preview screenshot](reports/report-preview.png)
+
+## Release notes
+
+The reporting update on `main` uses one PDF-first builder for professional
+reports. It consolidates the former assessment and benchmark download blocks,
+removes Markdown report downloads, and labels the file format on each action.
+Raw exports use explicit CSV or JSON controls and preserve the current view.

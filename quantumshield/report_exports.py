@@ -129,6 +129,7 @@ def _metadata(report: Report) -> tuple[str, ...]:
         *(("Prepared for " + report.organization,) if report.organization else ()),
         "Generated " + _timestamp(report),
         f"{report.source} | {report.horizon}-year planning scenario",
+        *(("Assessment filters " + report.scope,) if report.scope else ()),
         EDUCATIONAL,
     )
 
@@ -440,6 +441,10 @@ def _word(report: Report) -> bytes:
     return destination.getvalue()
 
 
+def _spreadsheet_row(cells):
+    return [spreadsheet_text(value) if isinstance(value, str) else value for value in cells]
+
+
 def _csv(report: Report) -> bytes:
     """Use a rectangular long format so a report can contain several table schemas."""
     destination = StringIO(newline="")
@@ -447,9 +452,7 @@ def _csv(report: Report) -> bytes:
     writer.writerow(("section", "table", "row", "field", "value"))
 
     def row(*cells: Cell) -> None:
-        writer.writerow(
-            [spreadsheet_text(value) if isinstance(value, str) else value for value in cells]
-        )
+        writer.writerow(_spreadsheet_row(cells))
 
     for key, value in (
         ("Report type", report.kind.value),
@@ -458,6 +461,7 @@ def _csv(report: Report) -> bytes:
         ("Generated", _timestamp(report)),
         ("Source", report.source),
         ("Horizon (years)", report.horizon),
+        ("Scope", report.scope),
         ("Use", EDUCATIONAL),
     ):
         row("Report details", "", 0, key, value)
@@ -470,6 +474,31 @@ def _csv(report: Report) -> bytes:
                 for heading, value in zip(table.headers, values, strict=True):
                     row(section.title, label, index, heading, value)
     return destination.getvalue().encode("utf-8-sig")
+
+
+def render_raw_table(table: Table, format_name: str, metadata: dict[str, Cell]) -> bytes:
+    """Export a dashboard dataset while preserving the flat CSV columns."""
+    if format_name == "CSV":
+        destination = StringIO(newline="")
+        writer = csv.writer(destination)
+        writer.writerow(table.headers)
+        writer.writerows(_spreadsheet_row(row) for row in table.rows)
+        data = destination.getvalue().encode("utf-8-sig")
+    elif format_name == "JSON":
+        payload = {
+            **metadata,
+            "rows": [dict(zip(table.headers, row, strict=True)) for row in table.rows],
+        }
+        data = json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2).encode()
+    else:
+        raise ValueError("Choose CSV or JSON for raw data.")
+    return _check_size(data)
+
+
+def _check_size(data: bytes) -> bytes:
+    if len(data) > MAX_EXPORT_BYTES:
+        raise ReportSizeError("The export is too large. Narrow the scope and try again.")
+    return data
 
 
 def render_report(report: Report, format_name: str) -> bytes:
@@ -486,6 +515,4 @@ def render_report(report: Report, format_name: str) -> bytes:
         raise ValueError("Choose a supported export format.") from error
     with compute_slot():
         data = render(report)
-    if len(data) > MAX_EXPORT_BYTES:
-        raise ReportSizeError("The report is too large. Select fewer sections and try again.")
-    return data
+    return _check_size(data)

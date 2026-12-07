@@ -16,6 +16,7 @@ secondaryBackgroundColor = "#193044"
 [client]
 toolbarMode = "minimal"
 showErrorDetails = "none"
+disableDataExport = true
 
 [browser]
 gatherUsageStats = false

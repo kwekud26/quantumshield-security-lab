@@ -10,31 +10,88 @@ import streamlit as st
 
 from quantumshield.demo import DemoCapacityError, public_mode
 from quantumshield.readiness import Finding
-from quantumshield.report_exports import FORMATS, render_report
-from quantumshield.reporting import EDUCATIONAL, MAX_METADATA_LENGTH, ReportType, build_report
+from quantumshield.report_exports import FORMATS, render_raw_table, render_report
+from quantumshield.reporting import (
+    EDUCATIONAL,
+    MAX_METADATA_LENGTH,
+    AssessmentScope,
+    Cell,
+    ReportType,
+    Table,
+    build_report,
+)
 
 _REPORT_REQUEST = "requested_report_type"
 _REPORT_OUTPUT = "generated_report"
 _REPORT_GENERATED_AT = "last_public_report"
 _PUBLIC_REPORT_INTERVAL = 5
 _PREVIEW_TIME = datetime(2000, 1, 1, tzinfo=UTC)
+_REPORT_NAMES = {
+    ReportType.EXECUTIVE: "Executive Summary",
+    ReportType.RISK: "Detailed Assessment",
+    ReportType.BENCHMARK: "Benchmark Report",
+    ReportType.ROADMAP: "Migration Roadmap",
+}
 
 
-def request_report(kind: ReportType, navigation_key: str, reports_page: str) -> None:
-    st.session_state[_REPORT_REQUEST] = kind
+def request_report(
+    kind: ReportType, navigation_key: str, reports_page: str, scope: AssessmentScope | None
+) -> None:
+    st.session_state[_REPORT_REQUEST] = kind, scope
     st.session_state[navigation_key] = reports_page
 
 
 def report_link(
-    label: str, kind: ReportType, navigation_key: str, reports_page: str, *, primary: bool = False
+    label: str,
+    kind: ReportType,
+    navigation_key: str,
+    reports_page: str,
+    *,
+    scope: AssessmentScope | None = None,
+    primary: bool = False,
 ) -> None:
     st.button(
         label,
         on_click=request_report,
-        args=(kind, navigation_key, reports_page),
+        args=(kind, navigation_key, reports_page, scope),
         type="primary" if primary else "secondary",
         icon=":material/description:",
     )
+
+
+def download_file(label: str, data: bytes, filename: str, format_name: str, *, column=st) -> None:
+    suffix, mime = FORMATS[format_name]
+    column.download_button(
+        label, data, f"{filename}.{suffix}", mime, icon=":material/download:", on_click="ignore"
+    )
+
+
+def raw_data_download(dataset: str, slug: str, table: Table, metadata: dict[str, Cell]) -> None:
+    st.caption(f"{len(table.rows)} rows in the {dataset} export.")
+    selector, action = st.columns(2, vertical_alignment="bottom")
+    format_name = selector.selectbox(
+        f"{dataset} raw data format", ("CSV", "JSON"), key=f"{slug}_raw_format"
+    )
+    try:
+        data = render_raw_table(table, format_name, metadata)
+    except ValueError as error:
+        action.warning(str(error))
+        return
+    nonce = st.session_state.get("_raw_download_nonce")
+    if nonce is None:
+        nonce = st.session_state["_raw_download_nonce"] = token_hex(16)
+    download_file(
+        f"Export {dataset} raw data ({format_name})",
+        data,
+        f"quantumshield-{slug}-{nonce}",
+        format_name,
+        column=action,
+    )
+
+
+def _reset_report_selection() -> None:
+    st.session_state.pop("report_context", None)
+    st.session_state["report_format"] = "PDF"
 
 
 def report_builder(findings: list[Finding], horizon: int, source: str) -> None:
@@ -44,10 +101,26 @@ def report_builder(findings: list[Finding], horizon: int, source: str) -> None:
     if public_mode():
         st.caption("Use fictional organization names and titles in the public demo.")
     if request := st.session_state.pop(_REPORT_REQUEST, None):
-        st.session_state["report_type"] = request
+        kind, scope = request
+        st.session_state["report_type"] = kind
+        st.session_state["report_format"] = "PDF"
+        st.session_state.pop("report_use_dashboard_filters", None)
+        st.session_state["report_context"] = scope
+        st.session_state.pop(_REPORT_OUTPUT, None)
     left, right = st.columns(2)
-    kind = left.selectbox("Report type", tuple(ReportType), key="report_type")
-    format_name = right.selectbox("File format", tuple(FORMATS))
+    kind = left.selectbox(
+        "Report type", tuple(ReportType), key="report_type", on_change=_reset_report_selection
+    )
+    format_name = right.selectbox("File format", tuple(FORMATS), key="report_format")
+    scope = st.session_state.get("report_context")
+    scope_text = ""
+    if scope and scope.description:
+        if st.checkbox("Use dashboard filters", value=True, key="report_use_dashboard_filters"):
+            findings = scope.apply(findings)
+            scope_text = scope.description
+            st.text(scope_text)
+        else:
+            st.caption("Report scope includes the entire current inventory.")
     left, right = st.columns(2)
     organization = left.text_input("Organization name (optional)", max_chars=MAX_METADATA_LENGTH)
     title = right.text_input("Report title (optional)", max_chars=MAX_METADATA_LENGTH)
@@ -59,6 +132,7 @@ def report_builder(findings: list[Finding], horizon: int, source: str) -> None:
             source,
             organization=organization,
             title=title,
+            scope=scope_text,
             benchmark=st.session_state.get("benchmark_result"),
             hybrid=st.session_state.get("hybrid_result"),
             experiments=tuple(st.session_state.get("experiment_results", {}).values()),
@@ -120,14 +194,17 @@ def report_builder(findings: list[Finding], horizon: int, source: str) -> None:
                 cached = report, format_name, data, token_hex(16)
                 st.session_state[_REPORT_OUTPUT] = cached
     if cached:
-        suffix, mime = FORMATS[format_name]
         report_slug = kind.name.lower().replace("_", "-")
         st.success(f"{format_name} report ready.")
-        st.download_button(
-            f"Download {format_name} report",
+        report_name = _REPORT_NAMES.get(kind, kind.value)
+        label = (
+            f"Download {report_name} ({format_name})"
+            if format_name in {"PDF", "Word"}
+            else f"Export {report_name} data ({format_name})"
+        )
+        download_file(
+            label,
             cached[2],
-            f"quantumshield-{report_slug}-{cached[3]}.{suffix}",
-            mime,
-            icon=":material/download:",
-            on_click="ignore",
+            f"quantumshield-{report_slug}-{cached[3]}",
+            format_name,
         )

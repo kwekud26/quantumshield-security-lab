@@ -8,7 +8,7 @@ from enum import StrEnum
 from unicodedata import normalize
 
 from quantumshield.crypto_lab import BenchmarkResult
-from quantumshield.dashboard import executive_metrics
+from quantumshield.dashboard import executive_metrics, filter_findings
 from quantumshield.readiness import MAX_ROWS, PRIORITIES, Finding
 
 
@@ -21,6 +21,35 @@ class ReportType(StrEnum):
     EXPERIMENT = "Quantum Computing Experiment Results"
     HYBRID = "Hybrid Key Establishment Analysis"
     COMPREHENSIVE = "Comprehensive QuantumShield Security Assessment"
+
+
+@dataclass(frozen=True)
+class AssessmentScope:
+    owner: str | None = None
+    exposure: str | None = None
+    priority: str | None = None
+    harvest: str | None = None
+
+    def apply(self, findings: list[Finding]) -> list[Finding]:
+        return [
+            row
+            for row in filter_findings(findings, self.owner, self.exposure)
+            if (self.priority is None or row.priority == self.priority)
+            and (self.harvest is None or row.harvest_risk == self.harvest)
+        ]
+
+    @property
+    def description(self) -> str:
+        return "; ".join(
+            f"{label}: {value}"
+            for label, value in (
+                ("Owner", self.owner),
+                ("Exposure", self.exposure),
+                ("Migration priority", self.priority),
+                ("Harvest risk", self.harvest),
+            )
+            if value is not None
+        )
 
 
 Cell = str | int | float | None
@@ -78,6 +107,7 @@ class Report:
     source: str
     horizon: int
     sections: tuple[Section, ...]
+    scope: str = ""
 
 
 def clean_metadata(value: str) -> str:
@@ -375,6 +405,7 @@ def build_report(
     *,
     organization: str = "",
     title: str = "",
+    scope: str = "",
     benchmark: BenchmarkRun | None = None,
     hybrid: HybridRun | None = None,
     experiments: Sequence[Experiment] = (),
@@ -488,6 +519,7 @@ def build_report(
         source,
         horizon,
         tuple(sections),
+        scope,
     )
 
 

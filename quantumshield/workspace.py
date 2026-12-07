@@ -11,7 +11,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from quantumshield.dashboard import ROADMAP, executive_metrics, filter_findings, leadership_report
+from quantumshield.dashboard import ROADMAP, executive_metrics
 from quantumshield.demo import public_mode
 from quantumshield.readiness import (
     ALGORITHMS,
@@ -20,13 +20,11 @@ from quantumshield.readiness import (
     PRIORITIES,
     Finding,
     assess,
-    export_findings,
-    export_summary,
     parse_inventory,
     spreadsheet_text,
 )
-from quantumshield.report_ui import report_builder, report_link
-from quantumshield.reporting import ReportType
+from quantumshield.report_ui import download_file, raw_data_download, report_builder, report_link
+from quantumshield.reporting import AssessmentScope, ReportType, Table
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "sample_inventory.csv"
@@ -53,10 +51,10 @@ GUIDE = (
         "Compare risk scenarios",
         "Move the horizon from 10 to 25 years and compare the counts.",
     ),
-    (REPORTS, "Take a report with you", "Download an executive summary or the detailed inventory."),
+    (REPORTS, "Take a report with you", "Generate a PDF summary or export the underlying data."),
 )
 
-CHART_CONFIG = {"displaylogo": False, "scrollZoom": False}
+CHART_CONFIG = {"displaylogo": False, "scrollZoom": False, "modeBarButtonsToRemove": ["toImage"]}
 RISK_COLUMNS = {
     "asset": "Asset",
     "owner": "Owner",
@@ -227,7 +225,8 @@ def executive_page() -> None:
             (None, *sorted({row.owner for row in all_rows})),
             format_func=lambda value: value or "All owners",
         )
-    findings = filter_findings(all_rows, owner, chosen)
+    scope = AssessmentScope(owner=owner, exposure=chosen)
+    findings = scope.apply(all_rows)
     metrics = executive_metrics(findings)
     st.html(
         f'<p class="qs-context">{_source()} · {horizon}-year scenario · '
@@ -274,25 +273,8 @@ def executive_page() -> None:
             risk_table(urgent[:5], ("asset", "priority", "next_action"), height=218)
         else:
             st.info("This view has no urgent migration uses.")
-    synopsis, csv_report = st.columns(2)
-    synopsis.download_button(
-        "Download executive summary",
-        leadership_report(findings, horizon),
-        "quantumshield-executive-summary.md",
-        "text/markdown",
-        icon=":material/download:",
-        on_click="ignore",
-        width="stretch",
-    )
-    csv_report.download_button(
-        "Download filtered assessment",
-        export_findings(findings),
-        "quantumshield-filtered-assessment.csv",
-        "text/csv",
-        icon=":material/download:",
-        on_click="ignore",
-        width="stretch",
-    )
+    report_link("Build executive summary", ReportType.EXECUTIVE, NAV, REPORTS, scope=scope)
+    _export_assessment_data("executive", "filtered-assessment", findings, horizon, scope)
 
 
 def _executive_charts(findings: list[Finding]) -> None:
@@ -373,14 +355,27 @@ def risk_table(rows: list[Finding], columns: tuple[str, ...], *, height: int = 3
     )
 
 
+def _export_assessment_data(
+    dataset: str, slug: str, rows: list[Finding], horizon: int, scope: AssessmentScope
+) -> None:
+    raw_data_download(
+        dataset,
+        slug,
+        Table(
+            tuple(Finding.__dataclass_fields__),
+            tuple(tuple(asdict(row).values()) for row in rows),
+        ),
+        {"source": _source(), "scenario_years": horizon, "scope": scope.description},
+    )
+
+
 def _download_sample(column=st) -> None:
-    column.download_button(
-        "Download sample inventory",
+    download_file(
+        "Download sample inventory (CSV)",
         SAMPLE.read_bytes(),
-        "quantumshield-sample.csv",
-        "text/csv",
-        on_click="ignore",
-        icon=":material/download:",
+        "quantumshield-sample",
+        "CSV",
+        column=column,
     )
 
 
@@ -457,15 +452,12 @@ def risk_page() -> None:
     first, second = st.columns(2)
     priority = first.selectbox("Filter by migration priority", ("All", *PRIORITIES))
     harvest = second.selectbox("Filter by harvest risk", ("All", *HARVEST_LEVELS))
-    visible = [
-        row
-        for row in findings
-        if (priority == "All" or row.priority == priority)
-        and (harvest == "All" or row.harvest_risk == harvest)
-    ]
-    st.caption(
-        f"Showing {len(visible)} of {len(findings)} uses. Downloads include the whole inventory."
+    scope = AssessmentScope(
+        priority=None if priority == "All" else priority,
+        harvest=None if harvest == "All" else harvest,
     )
+    visible = scope.apply(findings)
+    st.caption(f"Showing {len(visible)} of {len(findings)} uses. The assessment exports this view.")
     if not visible:
         st.info("No results match these filters.")
     risk_table(visible, tuple(RISK_COLUMNS))
@@ -479,28 +471,12 @@ def risk_page() -> None:
         )
         plot.update_traces(marker_color="#4bd3c0")
         st.plotly_chart(plot, config=CHART_CONFIG, alt="Use counts by migration priority.")
-    data, summary = st.columns(2)
-    data.download_button(
-        "Export assessment CSV",
-        export_findings(findings),
-        "quantumshield-assessment.csv",
-        "text/csv",
-        on_click="ignore",
-        icon=":material/download:",
-    )
-    summary.download_button(
-        "Export executive summary",
-        export_summary(findings, horizon),
-        "quantumshield-executive-summary.md",
-        "text/markdown",
-        on_click="ignore",
-        icon=":material/download:",
-    )
     risk_report, inventory_report = st.columns(2)
     with risk_report:
-        report_link("Build risk assessment report", ReportType.RISK, NAV, REPORTS)
+        report_link("Build detailed assessment", ReportType.RISK, NAV, REPORTS, scope=scope)
     with inventory_report:
-        report_link("Build asset inventory report", ReportType.INVENTORY, NAV, REPORTS)
+        report_link("Build complete asset inventory report", ReportType.INVENTORY, NAV, REPORTS)
+    _export_assessment_data("assessment", "assessment", visible, horizon, scope)
     with st.expander("Scoring and CSV schema"):
         st.write(
             "The planning margin is the horizon minus migration lead time and, for legacy key "
@@ -523,7 +499,8 @@ def roadmap_page() -> None:
     st.write("These queues suggest what to do next. Assign dates after confirming vendor support.")
     owners = (None, *sorted({row.owner for row in findings}))
     owner = st.selectbox("Roadmap owner", owners, format_func=lambda value: value or "All owners")
-    selected = filter_findings(findings, owner, None)
+    scope = AssessmentScope(owner=owner)
+    selected = scope.apply(findings)
     for phase, priorities, action in ROADMAP:
         queue = [row for row in selected if row.priority in priorities]
         with st.expander(f"{phase} · {len(queue)} uses", expanded=phase == ROADMAP[0][0]):
@@ -534,15 +511,8 @@ def roadmap_page() -> None:
                 )
             else:
                 st.info("There are no matching uses in this queue.")
-    st.download_button(
-        "Download prioritized work queue",
-        export_findings(selected),
-        "quantumshield-migration-roadmap.csv",
-        "text/csv",
-        icon=":material/download:",
-        on_click="ignore",
-    )
-    report_link("Build migration roadmap report", ReportType.ROADMAP, NAV, REPORTS)
+    report_link("Build migration roadmap report", ReportType.ROADMAP, NAV, REPORTS, scope=scope)
+    _export_assessment_data("roadmap", "migration-roadmap", selected, _scenario(), scope)
 
 
 def reports_page() -> None:
@@ -555,66 +525,6 @@ def reports_page() -> None:
     findings = assess(_inventory(), horizon)
     st.caption(f"{_source()} · {horizon}-year scenario")
     report_builder(findings, horizon, _source())
-    st.divider()
-    with st.container(border=True):
-        st.subheader("Assessment reports")
-        st.write(
-            "Share the executive summary or use the detailed CSV for planning with system owners."
-        )
-        executive, detail = st.columns(2)
-        executive.download_button(
-            "Download executive summary",
-            leadership_report(findings, horizon),
-            "quantumshield-executive-summary.md",
-            "text/markdown",
-            icon=":material/download:",
-            on_click="ignore",
-            width="stretch",
-        )
-        detail.download_button(
-            "Download detailed assessment",
-            export_findings(findings),
-            "quantumshield-assessment.csv",
-            "text/csv",
-            icon=":material/download:",
-            on_click="ignore",
-            width="stretch",
-        )
-    with st.container(border=True):
-        st.subheader("Benchmark results")
-        benchmark = st.session_state.get("benchmark_result")
-        if benchmark:
-            suite, repeats, _, result = benchmark
-            st.write(f"{suite} · {repeats} samples per operation")
-            timings = pd.DataFrame([asdict(row) for row in result.timings])
-            st.download_button(
-                "Download latest benchmark timings",
-                timings.to_csv(index=False),
-                "quantumshield-benchmark.csv",
-                "text/csv",
-                icon=":material/download:",
-                on_click="ignore",
-            )
-        else:
-            st.write("Run a benchmark to export timing results from this machine.")
-            st.button(
-                "Open benchmarks",
-                on_click=go_to,
-                args=(BENCHMARKS,),
-                icon=":material/arrow_forward:",
-            )
-        hybrid = st.session_state.get("hybrid_result")
-        if hybrid:
-            repeats, result = hybrid
-            st.caption(f"Hybrid exchange · {repeats} samples per operation")
-            st.download_button(
-                "Download hybrid timings",
-                pd.DataFrame([asdict(row) for row in result.timings]).to_csv(index=False),
-                "quantumshield-hybrid.csv",
-                "text/csv",
-                icon=":material/download:",
-                on_click="ignore",
-            )
 
 
 def help_page() -> None:

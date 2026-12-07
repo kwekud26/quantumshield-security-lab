@@ -78,7 +78,8 @@ The default binding is local. From the nine sections, check:
 5. **Hybrid Key Establishment** derives matching keys and rejects modified inputs.
 6. **Enterprise Risk Assessment** adjusts the scenario and offers sample downloads without an uploader.
 7. **Migration Roadmap** filters by an owner from the bundled inventory.
-8. **Reports** exports PDF, Word, CSV, or JSON using the current scenario and lab results.
+8. **Reports** starts with PDF and offers Word, CSV, or JSON using the current scenario
+   and lab results. Dashboard raw exports clearly identify CSV or JSON.
    [Reporting guide and samples](reporting.md)
 9. **Help & Documentation** explains the concepts and starts the guided demo.
 

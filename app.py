@@ -34,8 +34,8 @@ from quantumshield.quantum import (
     shor_case,
     simulate,
 )
-from quantumshield.report_ui import report_link
-from quantumshield.reporting import Cell, Experiment, ReportType
+from quantumshield.report_ui import raw_data_download, report_link
+from quantumshield.reporting import Cell, Experiment, ReportType, Table
 from quantumshield.workspace import (
     ALGORITHMS_PAGE,
     ASSETS,
@@ -459,12 +459,13 @@ def render_benchmark_result(suite, repeats, payload, result, log_key):
     st.subheader("Public artifacts")
     st.dataframe(pd.DataFrame([asdict(row) for row in result.artifacts]), hide_index=True)
     st.success(" ".join(result.checks))
-    st.download_button(
-        "Download timings CSV",
-        timings.to_csv(index=False),
-        "quantumshield-benchmark.csv",
-        "text/csv",
-        on_click="ignore",
+    dataset = "hybrid timing" if suite == HYBRID else "benchmark timing"
+    slug = "hybrid" if suite == HYBRID else "benchmark"
+    raw_data_download(
+        dataset,
+        slug,
+        Table(tuple(timings.columns), tuple(timings.itertuples(index=False, name=None))),
+        {"suite": suite, "samples_per_operation": repeats, "payload_bytes": payload or None},
     )
 
 

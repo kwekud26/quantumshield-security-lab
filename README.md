@@ -25,10 +25,15 @@ walkthroughs. The first visit after inactivity can take longer while the app wak
 ## Reporting
 
 From **Executive Overview**, choose **Download Comprehensive Security Report** to
-open the report builder. Choose PDF for sharing, Word for editing, or CSV and JSON
-for analysis. Select the sections you want, review the preview, then generate and
-download the file. Benchmark and experiment reports use results from your current
-browser session, so run those labs first when you want to include their evidence.
+open the report builder. **Reports** opens with **Executive Security Assessment**
+selected for a new session. PDF is the default. Choose Word for editing, or CSV
+and JSON for data analysis. Select the sections you want, review the preview,
+then generate and download the file. Run the labs first to include their evidence
+from your current browser session.
+
+Contextual report shortcuts carry the current dashboard filters into Reports.
+Use **Export raw data** controls on the assessment, roadmap, and benchmark pages
+for flat CSV tables or JSON records.
 
 [Sample PDF](docs/reports/sample-comprehensive-report.pdf) ·
 [Sample Word report](docs/reports/sample-comprehensive-report.docx) ·
