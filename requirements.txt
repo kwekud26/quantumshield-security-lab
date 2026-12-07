@@ -1,7 +1,7 @@
 cryptography==51.0.1
 matplotlib>=3.10.8,<4
 numpy>=2.2.6,<3
-pandas>=2.3.3,<4
+pandas>=3.1.2,<4
 plotly>=6.5,<7
 pqcrypto==1.0.0
 pylatexenc==2.10
