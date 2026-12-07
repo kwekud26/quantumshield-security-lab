@@ -60,9 +60,4 @@ actual lab results from its browser session.
 - [Report builder screenshot](reports/report-builder.png)
 - [Report preview screenshot](reports/report-preview.png)
 
-## Release notes
-
-The reporting update on `main` uses one PDF-first builder for professional
-reports. It consolidates the former assessment and benchmark download blocks,
-removes Markdown report downloads, and labels the file format on each action.
-Raw exports use explicit CSV or JSON controls and preserve the current view.
+[Release history](../CHANGELOG.md)

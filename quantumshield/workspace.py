@@ -11,6 +11,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+from quantumshield import __version__
 from quantumshield.dashboard import ROADMAP, executive_metrics
 from quantumshield.demo import public_mode
 from quantumshield.readiness import (
@@ -529,6 +530,7 @@ def reports_page() -> None:
 
 def help_page() -> None:
     header(HELP, "Learn the terms used in the lab and how to interpret each result.")
+    st.caption(f"QuantumShield v{__version__}")
     st.button(
         "Start guided demo", type="primary", icon=":material/play_arrow:", on_click=start_guide
     )

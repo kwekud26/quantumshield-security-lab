@@ -1,5 +1,8 @@
 # QuantumShield interface audit
 
+This document records the v1.1.0 redesign and its validation. The [current README](../README.md)
+and [reporting guide](reporting.md) show the v1.2.0 workspace.
+
 ## Baseline and redesign
 
 The v1.0.0 landing page showed the execution environment, supported standards, and

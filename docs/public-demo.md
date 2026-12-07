@@ -91,17 +91,19 @@ ran a Bell circuit, factored 15 and 21 in the Shor lab, ran Grover search, downl
 benchmark timings, completed the hybrid exchange, changed the risk horizon,
 filtered the migration queue, and checked the exported reports.
 
-The initial hosted check found `app.py` running with the local-mode upload control
-visible. The walkthrough used the bundled inventory throughout. The public-mode
-setting above is required for this entry point to hide the uploader and apply
-the tighter limits.
+The deployed public profile uses the bundled synthetic inventory and hides the
+inventory uploader. **Help & Documentation** displays the running version.
+See the [reporting guide](reporting.md) for the available document and raw-data
+formats.
+
+![Enterprise Risk Assessment in the v1.2.0 public profile with the bundled inventory and uploads disabled](screenshots/v1.2.0-risk.png)
 
 ## Local verification
 
 Chrome exercised all nine sections of the public profile with the bundled data.
 A local Docker container configured for 512 MiB of memory and 0.1 CPU passed
 its health check, ran the Bell circuit, and passed the hybrid key establishment
-checks. The screenshots below show the public entry point running locally.
+checks. These earlier local captures document the initial public profile.
 
 ![QuantumShield public demo overview showing asset, exposure, and migration metrics](local-demo-overview.png)
 

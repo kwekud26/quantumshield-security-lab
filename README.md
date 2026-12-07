@@ -6,10 +6,17 @@
 
 [![Test and security checks](https://github.com/kwekud26/quantumshield-security-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kwekud26/quantumshield-security-lab/actions/workflows/ci.yml)
 
+**v1.2.0 · Enterprise Reporting & Public Demo Release**
+
+[Changelog](CHANGELOG.md) · [GitHub releases](https://github.com/kwekud26/quantumshield-security-lab/releases)
+
 QuantumShield is an interactive Streamlit lab for exploring quantum circuits, benchmarking
 classical and standardized post-quantum primitives, and prioritizing a cryptographic
 migration. It uses IBM Qiskit and Aer for CPU simulation. The local installation also
 runs offline with synthetic inputs, ephemeral keys, and no cloud credentials.
+
+The workspace includes **nine interactive sections**, **eight report types**, and
+**four export formats**. The automated suite has **77 passing tests**.
 
 ## Live Demo
 
@@ -18,8 +25,9 @@ on Streamlit Community Cloud. No software installation or sign-in is required. O
 **Executive Overview**, choose **Start guided demo** for a five-step walkthrough, or
 use the sidebar to explore independently.
 
-The demo opens with a fictional 120-asset inventory. Use the bundled data for public
-walkthroughs. The first visit after inactivity can take longer while the app wakes up.
+The demo uses a fictional inventory of 120 assets and 121 cryptographic uses. Inventory
+uploads are disabled in the hosted profile. The first visit after inactivity can take
+longer while the app wakes up.
 [Hosting details, public-mode controls, and screenshots](docs/public-demo.md)
 
 ## Reporting
@@ -89,15 +97,13 @@ scenario, and report downloads. The synthetic inventory is ready when you open t
 | Lab | What to run | What to look for |
 | --- | --- | --- |
 | Quantum Computing Lab | Prepare a Bell pair. Try a single qubit in the plus state with a Z gate and switch the measurement basis to X. | Bell outcomes are 00 and 11. Z maps the plus state to the minus state, which yields 1 in the X-basis readout. |
-| Quantum algorithms | Run Shor with 21, then run Grover on three qubits with the marked index 5 and compare zero, two, and five iterations. | Order 6 yields factors 3 and 7. Grover's ideal target probability moves from 12.5% at zero iterations to about 94.5% at two, then falls as the circuit overshoots. |
+| Quantum Algorithms | Run Shor with 21, then run Grover on three qubits with the marked index 5 and compare zero, two, and five iterations. | Order 6 yields factors 3 and 7. Grover's ideal target probability moves from 12.5% at zero iterations to about 94.5% at two, then falls as the circuit overshoots. |
 | Hybrid Key Establishment | Select **Run hybrid exchange**, then open **Cryptography Benchmarks** to compare the timing with the standalone methods. | The peers derived matching keys. Hybrid public shares total 1,216 bytes for the initiator and 1,120 bytes for the responder. |
 | Enterprise Risk Assessment | Start at 10 years. Filter for **Retention overlaps horizon**, then move the slider to 25 years. Open the **Migration Roadmap** to review owner queues. | The synthetic inventory has 120 assets across 121 uses. Urgent uses move from 34 to 9 and retention overlaps from 25 to 0. |
 
 [UI/UX audit and before-and-after screenshots](docs/ui-review.md) · [v1.0.0 verification report](docs/completion-report.md) · [Sample migration report](docs/sample_assessment.csv) · [Architecture and methodology](docs/methodology.md) · [Threat model](docs/threat-model.md)
 
-![QuantumShield executive overview with five assessment metrics, algorithm distribution, and a migration-priority heatmap](docs/ui-review/after-overview-desktop.png)
-
-[Tablet overview](docs/ui-review/after-overview-tablet.png) · [Mobile overview](docs/ui-review/after-overview-mobile.png) · [Guided lab](docs/ui-review/after-guided-lab.png)
+![QuantumShield v1.2.0 executive overview with five assessment metrics, algorithm distribution, and a migration-priority heatmap](docs/screenshots/v1.2.0-overview.png)
 
 The [quantum results figure](docs/simulation-results.png) compares Bell-state measurements,
 Shor phase peaks, and Grover's iteration curve. Its sampled values use 1,024 Aer shots and seed 42.
@@ -116,13 +122,23 @@ Shor phase peaks, and Grover's iteration curve. Its sampled values use 1,024 Aer
   on two simulated peers using X25519 and ML-KEM-768. Each suite reports the median and 95th percentile
   and verifies round trips, signature checks, or tamper behavior.
 - **Readiness.** A bounded UTF-8 inventory flows through schema validation, risk
-  prioritization, plus detailed CSV and executive Markdown exports. The planning model accounts for protection lifetime,
-  migration lead time, exposure, criticality, and transition status.
+  prioritization, migration planning, and PDF, Word, CSV, and JSON exports. The
+  planning model uses protection lifetime, migration lead time, exposure, criticality,
+  and transition status.
 
-The simulation uses ideal gates and deliberately small problem sizes. Results demonstrate
-cryptographic principles and migration trade-offs. They establish no attack capability
-against production systems. The assessment horizon is a scenario parameter and can support
-prioritization discussions alongside an organization's own policy and vendor evidence.
+## Educational scope and limitations
+
+- The CPU simulator runs ideal gates on small circuits. It omits quantum hardware noise
+  and the resources required to attack production cryptography.
+- Benchmark timings describe the runtime that executed the test. The hybrid exchange
+  demonstrates key confirmation between simulated peers and omits network authentication.
+- Risk scores, roadmaps, and reports use hypothetical horizons and declared inventory.
+  They support educational analysis and planning. Production decisions require validation
+  against deployment records, vendor support, and retention obligations.
+- The hosted demo limits workloads and uses synthetic data. PDF and Word show excerpts
+  from long tables. CSV and JSON include all rows in their selected scope.
+
+[Threat model and assumptions](docs/threat-model.md) · [Assessment methodology](docs/methodology.md)
 
 ## Quality checks
 
@@ -135,12 +151,12 @@ python -m pip check
 python -m pytest -q --cov=app --cov=quantumshield --cov-branch --cov-report=term-missing
 ruff check .
 ruff format --check .
-bandit -r quantumshield app.py
+bandit -r quantumshield app.py public_demo.py
 pip-audit --strict --progress-spinner off
 gitleaks git . --redact
 ```
 
-GitHub Actions runs the test suite on Python 3.11, 3.13, and 3.14. It also checks formatting,
+GitHub Actions runs all 77 tests on Python 3.11, 3.13, and 3.14. It also checks formatting,
 code security, dependencies, Git history, and the Compose health endpoint. Local scans of
 uncommitted work can use `gitleaks dir . --redact` from a clean copy of the project.
 
