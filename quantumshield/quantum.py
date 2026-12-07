@@ -13,11 +13,13 @@ from qiskit.transpiler import PassManager
 from qiskit.transpiler.passes import BasisTranslator, UnrollCustomDefinitions
 from qiskit_aer import AerSimulator
 
+from quantumshield.demo import LOCAL_LIMITS, compute_slot, workload_limits
+
 FUNDAMENTALS = ("Single qubit", "CNOT", "Bell pair")
 GATES = ("Identity", "Hadamard", "Pauli X", "Pauli Y", "Pauli Z", "Ry")
 SHOR_CASES = {15: 2, 21: 2}
 PHASE_BITS = 8
-MAX_SHOTS = 4096
+MAX_SHOTS = LOCAL_LIMITS.shots
 
 
 @dataclass(frozen=True)
@@ -62,27 +64,27 @@ def simulate(
     seed: int,
     readout: tuple[int, ...] | None = None,
 ) -> Simulation:
-    if not 1 <= shots <= MAX_SHOTS or not 0 <= seed < 2**32:
+    if not 1 <= shots <= workload_limits().shots or not 0 <= seed < 2**32:
         raise ValueError("Shots or seed are outside the simulator bounds.")
     if circuit.num_clbits or not 1 <= circuit.num_qubits <= 13:
         raise ValueError("Expected a measurement-free circuit of up to 13 qubits.")
     qubits = tuple(range(circuit.num_qubits)) if readout is None else readout
-    exact = Statevector.from_instruction(circuit).probabilities_dict(qargs=list(qubits))
-    probabilities = {bits: float(p) for bits, p in exact.items() if p > 1e-12}
     measured = QuantumCircuit(circuit.num_qubits, len(qubits))
     measured.compose(circuit, inplace=True)
     measured.measure(list(qubits), list(range(len(qubits))))
-    backend = AerSimulator(method="statevector", max_parallel_threads=1)
-    # The ideal simulator has all-to-all connectivity. It only needs gate lowering,
-    # so skip preset plugin discovery and its machine-specific disk cache.
-    basis = sorted(backend.operation_names)
-    compiled = PassManager(
-        [
-            UnrollCustomDefinitions(SessionEquivalenceLibrary, basis_gates=basis),
-            BasisTranslator(SessionEquivalenceLibrary, basis),
-        ]
-    ).run(measured)
-    counts = backend.run(compiled, shots=shots, seed_simulator=seed).result().get_counts()
+    with compute_slot():
+        exact = Statevector.from_instruction(circuit).probabilities_dict(qargs=list(qubits))
+        probabilities = {bits: float(p) for bits, p in exact.items() if p > 1e-12}
+        backend = AerSimulator(method="statevector", max_parallel_threads=1)
+        # The ideal simulator has all-to-all connectivity and only needs gate lowering.
+        basis = sorted(backend.operation_names)
+        compiled = PassManager(
+            [
+                UnrollCustomDefinitions(SessionEquivalenceLibrary, basis_gates=basis),
+                BasisTranslator(SessionEquivalenceLibrary, basis),
+            ]
+        ).run(measured)
+        counts = backend.run(compiled, shots=shots, seed_simulator=seed).result().get_counts()
     return Simulation(dict(counts), probabilities, measured)
 
 
@@ -101,8 +103,16 @@ def _phase_flip(circuit: QuantumCircuit) -> None:
 
 def grover(marked: str, iterations: int) -> QuantumCircuit:
     qubits = len(marked)
-    if not 2 <= qubits <= 5 or set(marked) - {"0", "1"} or not 0 <= iterations <= 8:
-        raise ValueError("Choose a 2–5 bit target and 0–8 iterations.")
+    limits = workload_limits()
+    if (
+        not 2 <= qubits <= limits.grover_qubits
+        or set(marked) - {"0", "1"}
+        or not 0 <= iterations <= limits.grover_iterations
+    ):
+        raise ValueError(
+            f"Choose a 2–{limits.grover_qubits} bit target "
+            f"and 0–{limits.grover_iterations} iterations."
+        )
     oracle = QuantumCircuit(qubits, name="Mark " + marked)
     zero_positions = [qubit for qubit, bit in enumerate(reversed(marked)) if bit == "0"]
     if zero_positions:

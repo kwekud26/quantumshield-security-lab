@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from quantumshield.dashboard import ROADMAP, executive_metrics, filter_findings, leadership_report
+from quantumshield.demo import public_mode
 from quantumshield.readiness import (
     ALGORITHMS,
     EXPOSURE,
@@ -138,6 +139,8 @@ def header(title: str, description: str, *, page: str | None = None) -> None:
 
 
 def _inventory():
+    if public_mode():
+        return parse_inventory(SAMPLE.read_bytes())
     return st.session_state.get("validated_inventory") or parse_inventory(SAMPLE.read_bytes())
 
 
@@ -166,7 +169,7 @@ def _horizon(widget: str) -> int:
 def _source() -> str:
     return (
         "Uploaded inventory"
-        if st.session_state.get("validated_inventory")
+        if not public_mode() and st.session_state.get("validated_inventory")
         else "Synthetic inventory"
     )
 
@@ -362,6 +365,47 @@ def risk_table(rows: list[Finding], columns: tuple[str, ...], *, height: int = 3
     )
 
 
+def _download_sample(column=st) -> None:
+    column.download_button(
+        "Download sample inventory",
+        SAMPLE.read_bytes(),
+        "quantumshield-sample.csv",
+        "text/csv",
+        on_click="ignore",
+        icon=":material/download:",
+    )
+
+
+def _local_inventory_controls() -> None:
+    st.caption("The bundled inventory is fictional. Upload a UTF-8 CSV using the same columns.")
+    generation = st.session_state.get("inventory_widget_version", 0)
+    upload = st.file_uploader(
+        "Inventory CSV",
+        type="csv",
+        max_upload_size=1,
+        key=f"inventory_{generation}",
+        help="The lab accepts up to 500 rows and 128 KiB.",
+    )
+    if upload is not None:
+        try:
+            validated = parse_inventory(upload.getvalue())
+        except ValueError as error:
+            st.error(f"{error} The last valid inventory is still active.")
+        else:
+            st.session_state["validated_inventory"] = validated
+            st.success(f"Inventory accepted · {len(validated)} cryptographic uses.")
+    download, reset = st.columns(2)
+    _download_sample(download)
+    if reset.button(
+        "Reset to synthetic inventory",
+        icon=":material/restart_alt:",
+        disabled=upload is None and "validated_inventory" not in st.session_state,
+    ):
+        st.session_state.pop("validated_inventory", None)
+        st.session_state["inventory_widget_version"] = generation + 1
+        st.rerun()
+
+
 def risk_page() -> None:
     header(
         RISK,
@@ -374,40 +418,11 @@ def risk_page() -> None:
     )
     with st.expander("Inventory and planning assumptions", expanded=True):
         horizon = _horizon("risk_horizon")
-        st.caption("The bundled inventory is fictional. Upload a UTF-8 CSV using the same columns.")
-        generation = st.session_state.get("inventory_widget_version", 0)
-        upload = st.file_uploader(
-            "Inventory CSV",
-            type="csv",
-            max_upload_size=1,
-            key=f"inventory_{generation}",
-            help="The lab accepts up to 500 rows and 128 KiB.",
-        )
-        if upload is not None:
-            try:
-                validated = parse_inventory(upload.getvalue())
-            except ValueError as error:
-                st.error(f"{error} The last valid inventory is still active.")
-            else:
-                st.session_state["validated_inventory"] = validated
-                st.success(f"Inventory accepted · {len(validated)} cryptographic uses.")
-        download, reset = st.columns(2)
-        download.download_button(
-            "Download sample inventory",
-            SAMPLE.read_bytes(),
-            "quantumshield-sample.csv",
-            "text/csv",
-            on_click="ignore",
-            icon=":material/download:",
-        )
-        if reset.button(
-            "Reset to synthetic inventory",
-            icon=":material/restart_alt:",
-            disabled=upload is None and "validated_inventory" not in st.session_state,
-        ):
-            st.session_state.pop("validated_inventory", None)
-            st.session_state["inventory_widget_version"] = generation + 1
-            st.rerun()
+        if public_mode():
+            st.caption("Public demo uses fictional assets only. Custom inventory upload is local.")
+            _download_sample()
+        else:
+            _local_inventory_controls()
     findings = assess(_inventory(), horizon)
     metrics = executive_metrics(findings)
     st.caption(f"{_source()} · {len(findings)} cryptographic uses")

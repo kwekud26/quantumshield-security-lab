@@ -9,6 +9,9 @@ classical and standardized post-quantum primitives, and prioritizing a cryptogra
 migration. It uses IBM Qiskit and Aer on your CPU. Once dependencies are installed, the
 application runs offline with synthetic inputs, ephemeral keys, and no cloud credentials.
 
+**Public demo profile.** The deployment entry point runs all nine sections with
+bundled synthetic data and bounded workloads. [Hosting comparison, local screenshots, and verification checklist](docs/public-demo.md)
+
 ## Run on Windows
 
 1. Install [64-bit Python](https://www.python.org/downloads/windows/) 3.11–3.14.

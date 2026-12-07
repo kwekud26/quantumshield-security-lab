@@ -18,6 +18,8 @@ from pqcrypto import InvalidSignatureError
 from pqcrypto.kem import ml_kem_768
 from pqcrypto.sign import ml_dsa_65, slh_dsa_sha2_128f
 
+from quantumshield.demo import compute_slot, workload_limits
+
 SUITES = ("Classical primitives", "Key establishment", "Digital signatures")
 HYBRID = "X25519 + ML-KEM-768"
 T = TypeVar("T")
@@ -250,23 +252,34 @@ def _pq_signatures(benchmark: Benchmark, data: bytes) -> None:
 
 
 def run_benchmark(suite: str, repeats: int, payload_bytes: int) -> BenchmarkResult:
-    if suite not in SUITES or not 3 <= repeats <= 30 or not 1 <= payload_bytes <= 65536:
-        raise ValueError("Choose a supported suite, 3–30 samples, and 1–65,536 payload bytes.")
+    limits = workload_limits()
+    if (
+        suite not in SUITES
+        or not 3 <= repeats <= limits.benchmark_samples
+        or not 1 <= payload_bytes <= limits.benchmark_payload
+    ):
+        raise ValueError(
+            f"Choose a supported suite, 3–{limits.benchmark_samples} samples, "
+            f"and 1–{limits.benchmark_payload:,} payload bytes."
+        )
     benchmark = Benchmark(repeats)
     data = b"Q" * payload_bytes
-    if suite == "Classical primitives":
-        _classical(benchmark, data)
-    elif suite == "Key establishment":
-        _key_establishment(benchmark)
-    else:
-        _classical_signatures(benchmark, data)
-        _pq_signatures(benchmark, data)
+    with compute_slot():
+        if suite == "Classical primitives":
+            _classical(benchmark, data)
+        elif suite == "Key establishment":
+            _key_establishment(benchmark)
+        else:
+            _classical_signatures(benchmark, data)
+            _pq_signatures(benchmark, data)
     return benchmark.result
 
 
 def run_hybrid_benchmark(repeats: int) -> BenchmarkResult:
-    if not 3 <= repeats <= 30:
-        raise ValueError("Choose between 3 and 30 samples.")
+    maximum = workload_limits().benchmark_samples
+    if not 3 <= repeats <= maximum:
+        raise ValueError(f"Choose between 3 and {maximum} samples.")
     benchmark = Benchmark(repeats)
-    _hybrid_establishment(benchmark)
+    with compute_slot():
+        _hybrid_establishment(benchmark)
     return benchmark.result

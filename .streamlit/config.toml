@@ -15,6 +15,7 @@ secondaryBackgroundColor = "#193044"
 
 [client]
 toolbarMode = "minimal"
+showErrorDetails = "none"
 
 [browser]
 gatherUsageStats = false
@@ -23,3 +24,4 @@ gatherUsageStats = false
 address = "127.0.0.1"
 headless = true
 maxUploadSize = 1
+maxMessageSize = 4

@@ -5,6 +5,7 @@ from dataclasses import asdict
 from importlib.metadata import version
 from math import asin, floor, pi, sqrt
 from threading import RLock
+from time import monotonic
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -13,10 +14,15 @@ import streamlit as st
 from qiskit.quantum_info import Statevector
 
 from quantumshield.crypto_lab import HYBRID, SUITES, run_benchmark, run_hybrid_benchmark
+from quantumshield.demo import (
+    BENCHMARK_COOLDOWN_SECONDS,
+    DemoCapacityError,
+    public_mode,
+    workload_limits,
+)
 from quantumshield.quantum import (
     FUNDAMENTALS,
     GATES,
-    MAX_SHOTS,
     PHASE_BITS,
     SHOR_CASES,
     Simulation,
@@ -118,7 +124,7 @@ def sampling_controls(key: str) -> tuple[int, int]:
     shots = left.slider(
         "Measurement shots",
         128,
-        MAX_SHOTS,
+        workload_limits().shots,
         1024,
         step=128,
         key=f"{key}-shots",
@@ -242,10 +248,11 @@ def grover_page() -> None:
         "likely to appear. Try too many steps and the chance falls again."
     )
     first, second, third = st.columns(3)
-    qubits = first.slider("Search qubits", 2, 5, 3)
+    limits = workload_limits()
+    qubits = first.slider("Search qubits", 2, limits.grover_qubits, 3)
     size = 2**qubits
     target = second.number_input("Marked index", 0, size - 1, min(5, size - 1), key=f"m-{qubits}")
-    iterations = third.slider("Grover iterations", 0, 8, 2)
+    iterations = third.slider("Grover iterations", 0, limits.grover_iterations, 2)
     shots, seed = sampling_controls("grover")
     marked = format(target, f"0{qubits}b")
     st.caption(f"The oracle marks |{marked}⟩ in a search space of {size} states.")
@@ -259,8 +266,10 @@ def grover_page() -> None:
     plot_measurement(result, shots)
     curve = pd.DataFrame(
         {
-            "Iterations": range(9),
-            "Marked-state probability": [grover_probability(qubits, step) for step in range(9)],
+            "Iterations": range(limits.grover_iterations + 1),
+            "Marked-state probability": [
+                grover_probability(qubits, step) for step in range(limits.grover_iterations + 1)
+            ],
         }
     )
     chart = px.line(
@@ -301,6 +310,18 @@ def algorithms_page() -> None:
         grover_page()
 
 
+def benchmark_ready() -> bool:
+    if not public_mode():
+        return True
+    now = monotonic()
+    previous = st.session_state.get("last_public_benchmark")
+    if previous is not None and now - previous < BENCHMARK_COOLDOWN_SECONDS:
+        st.warning(f"Wait {BENCHMARK_COOLDOWN_SECONDS} seconds between public benchmark attempts.")
+        return False
+    st.session_state["last_public_benchmark"] = now
+    return True
+
+
 def crypto_page() -> None:
     header(
         BENCHMARKS,
@@ -309,15 +330,21 @@ def crypto_page() -> None:
         "check who signed a message and whether it changed.",
         page=BENCHMARKS,
     )
+    limits = workload_limits()
     with st.form("benchmark"):
         suite = st.selectbox("Benchmark suite", SUITES)
         left, right = st.columns(2)
-        repeats = left.slider("Timed samples per operation", 3, 30, 12)
-        payload = right.number_input("Payload bytes", 1, 65536, 4096, step=1)
+        repeats = left.slider(
+            "Timed samples per operation",
+            3,
+            limits.benchmark_samples,
+            min(12, limits.benchmark_samples),
+        )
+        payload = right.number_input("Payload bytes", 1, limits.benchmark_payload, 4096, step=1)
         submitted = st.form_submit_button(
             "Run benchmark", type="primary", icon=":material/play_arrow:"
         )
-    if submitted:
+    if submitted and benchmark_ready():
         with st.spinner("Running cryptographic operations…"):
             st.session_state["benchmark_result"] = (
                 suite,
@@ -391,19 +418,22 @@ def hybrid_page() -> None:
         "The lab then changes each public component to check that the original message "
         "cannot be opened with the resulting key."
     )
+    maximum = workload_limits().benchmark_samples
     with st.form("hybrid_form"):
         repeats = st.slider(
             "Hybrid timing samples",
             3,
-            30,
-            12,
+            maximum,
+            min(12, maximum),
             help="Each timed operation has one warm-up before these samples.",
         )
         submitted = st.form_submit_button("Run hybrid exchange", type="primary")
-    if submitted:
+    if submitted and benchmark_ready():
         try:
             with st.spinner("Exchanging public shares and checking the resulting keys…"):
                 st.session_state["hybrid_result"] = repeats, run_hybrid_benchmark(repeats)
+        except DemoCapacityError:
+            raise
         except (RuntimeError, ValueError):
             st.error("The hybrid exchange could not be verified. Run it again to retry.")
     latest = st.session_state.get("hybrid_result")
@@ -446,10 +476,17 @@ def main() -> None:
         brand()
         page = st.radio("Workspace navigation", tuple(pages), key=NAV)
         st.divider()
-        st.caption("Local simulations · Synthetic data available")
+        if public_mode():
+            st.caption("Public demo · Synthetic data only")
+        else:
+            st.caption("Local simulations · Synthetic data available")
     if page == EXECUTIVE:
         guide(page)
-    pages[page]()
+    try:
+        pages[page]()
+    except DemoCapacityError as error:
+        st.warning(str(error))
+        st.button("Retry experiment")
 
 
 if __name__ == "__main__":

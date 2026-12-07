@@ -11,7 +11,7 @@ RUN python -m pip install --no-cache-dir --upgrade "pip>=26.2" \
     && groupadd --gid 10001 lab \
     && useradd --uid 10001 --gid 10001 --create-home lab
 
-COPY app.py ./
+COPY app.py public_demo.py ./
 COPY quantumshield ./quantumshield
 COPY data ./data
 COPY .streamlit ./.streamlit

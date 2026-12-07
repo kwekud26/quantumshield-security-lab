@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: quantumshield-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: QUANTUMSHIELD_PUBLIC_DEMO
+        value: "1"
+      - key: PORT
+        value: "8501"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
