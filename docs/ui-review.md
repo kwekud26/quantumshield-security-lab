@@ -70,6 +70,9 @@ real results rendered.
 
 ## Functional validation
 
+The [hosted demo verification](public-demo.md#hosted-browser-verification) records
+the signed-out walkthrough on Streamlit Community Cloud.
+
 Chrome exercised both executive filters and compared downloaded rows with the
 selected view. The guided flow used the existing simulator and crypto engine,
 changed the shared horizon, accepted a valid fixture, recovered from an invalid

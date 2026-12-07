@@ -1,12 +1,13 @@
 # Threat model and security assumptions
 
-QuantumShield supports local learning and controlled planning exercises. Its assets
+QuantumShield supports local learning, an anonymous synthetic-data demo, and controlled planning exercises. Its assets
 are application availability, inventory confidentiality, report integrity, and the
 ephemeral keys used during cryptographic experiments.
 
 | Boundary | Threat | Control and remaining risk |
 | --- | --- | --- |
 | Browser to local Streamlit server | Unauthorized users or websites try to access a shared instance | Default loopback binding, Streamlit request protections, and the Compose loopback port mapping. The local account and browser are trusted. A shared deployment needs authentication, HTTPS, access controls, and a review of Streamlit settings. |
+| Browser to the public demo | Submission of private inventory or competition for shared compute | In public mode, the app uses only the bundled fictional inventory, disables inventory uploads, and allows one active simulation or benchmark per process. Benchmark attempts are spaced per browser session. Anonymous traffic can still exhaust shared capacity. [Public demo controls](public-demo.md) |
 | CSV upload to assessment | Malformed, oversized, or misleading records | Strict UTF-8 CSV schema, allowed values, a 128 KiB parser limit, a 500-row cap, and duplicate detection. The assessment still depends on the quality of the inventory and its assumptions. |
 | Assessment to download | A spreadsheet interprets a user-provided value as a formula | Formula-prefix escaping applies to free text in the detailed report and the interactive table's download. Treat exported files as potentially sensitive when an uploaded inventory contains internal names. |
 | Browser inputs to compute | Resource exhaustion via larger circuits or benchmark runs | Bounded shots, circuit size, workload and sample count. The single-user app has no rate limiting or enforced resource quotas. |

@@ -1,5 +1,9 @@
 # Public demonstration profile
 
+[Launch the public QuantumShield demo](https://quantumshield-security-lab.streamlit.app/)
+on Streamlit Community Cloud. Open it in a browser and choose **Start guided demo**
+from **Executive Overview**. No installation or account is required.
+
 QuantumShield's public entry point is `public_demo.py`. It opens the same nine
 workspace sections with a fictional inventory of 120 assets and 121 cryptographic
 uses. All circuit inputs and benchmark payloads are synthetic. The app does not
@@ -35,7 +39,7 @@ in process memory. The anonymous profile has no cross-session visitor quota or
 availability guarantee. The process rejects overlapping compute instead of adding
 a queue. Provider request limits and idle sleep still apply.
 
-## Deploy to Streamlit Community Cloud
+## Reproduce the Streamlit Community Cloud deployment
 
 1. In [Community Cloud](https://share.streamlit.io/), sign in and connect the
    public GitHub repository `kwekud26/quantumshield-security-lab`.
@@ -46,6 +50,12 @@ a queue. Provider request limits and idle sleep still apply.
 4. Verify all nine navigation sections with the checklist below. Check the URL from
    a signed-out browser before sharing it. The provider might need time to start
    the app after inactivity. [Community Cloud deploy guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+
+An existing Community Cloud app deployed with `app.py` can use the public profile
+by setting `QUANTUMSHIELD_PUBLIC_DEMO = "1"` at the top level of **Settings → Secrets**.
+This flag is public configuration. Verify the public-mode sidebar label and the
+absence of an uploader in a fresh signed-out session after saving.
+[Community Cloud app settings](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/app-settings)
 
 For Render, use the checked-in Blueprint with the **Free** plan, public mode enabled,
 and no credentials, databases, or volumes. Confirm the plan and any usage charges
@@ -69,8 +79,18 @@ The default binding is local. From the nine sections, check:
 8. **Reports** exports an assessment and the latest results from the current session.
 9. **Help & Documentation** explains the concepts and starts the guided demo.
 
-A localhost run and a hosted run are distinct checks. Publish a live link after
-confirming the hosted URL and recording the nine-section walkthrough there.
+## Hosted browser verification
+
+On December 6, 2026, a fresh signed-out Chrome session exercised all nine hosted
+sections and completed all five steps of **Start guided demo**. The walkthrough
+ran a Bell circuit, factored 15 and 21 in the Shor lab, ran Grover search, downloaded
+benchmark timings, completed the hybrid exchange, changed the risk horizon,
+filtered the migration queue, and checked the exported reports.
+
+The initial hosted check found `app.py` running with the local-mode upload control
+visible. The walkthrough used the bundled inventory throughout. The public-mode
+setting above is required for this entry point to hide the uploader and apply
+the tighter limits.
 
 ## Local verification
 

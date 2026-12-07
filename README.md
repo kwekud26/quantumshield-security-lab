@@ -2,15 +2,25 @@
 
 **Quantum Computing and Post-Quantum Cryptography Security Lab**
 
+[![Launch Live Demo](https://img.shields.io/badge/Launch%20Live%20Demo-0F766E?style=for-the-badge)](https://quantumshield-security-lab.streamlit.app/)
+
 [![Test and security checks](https://github.com/kwekud26/quantumshield-security-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kwekud26/quantumshield-security-lab/actions/workflows/ci.yml)
 
-QuantumShield is a local Streamlit lab for exploring quantum circuits, benchmarking
+QuantumShield is an interactive Streamlit lab for exploring quantum circuits, benchmarking
 classical and standardized post-quantum primitives, and prioritizing a cryptographic
-migration. It uses IBM Qiskit and Aer on your CPU. Once dependencies are installed, the
-application runs offline with synthetic inputs, ephemeral keys, and no cloud credentials.
+migration. It uses IBM Qiskit and Aer for CPU simulation. The local installation also
+runs offline with synthetic inputs, ephemeral keys, and no cloud credentials.
 
-**Public demo profile.** The deployment entry point runs all nine sections with
-bundled synthetic data and bounded workloads. [Hosting comparison, local screenshots, and verification checklist](docs/public-demo.md)
+## Live Demo
+
+[Open QuantumShield in your browser](https://quantumshield-security-lab.streamlit.app/)
+on Streamlit Community Cloud. No software installation or sign-in is required. On
+**Executive Overview**, choose **Start guided demo** for a five-step walkthrough, or
+use the sidebar to explore independently.
+
+The demo opens with a fictional 120-asset inventory. Use the bundled data for public
+walkthroughs. The first visit after inactivity can take longer while the app wakes up.
+[Hosting details, public-mode controls, and screenshots](docs/public-demo.md)
 
 ## Run on Windows
 
