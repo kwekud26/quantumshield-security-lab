@@ -26,9 +26,10 @@ Pricing and limits were checked on December 6, 2026.
 | Control | Public profile | Local profile |
 | --- | --- | --- |
 | Quantum simulation | 1,024 shots per run, up to four Grover search qubits and five iterations, fixed toy Shor examples, and at most 13 simulated qubits | 4,096 shots per run, up to five Grover search qubits and eight iterations, same fixed Shor examples |
-| Compute | One active simulation or benchmark per process, one Aer simulation thread, and up to eight cached Shor results | Existing local execution behavior |
+| Compute | One active simulation, benchmark, or report render per process, one Aer simulation thread, and up to eight cached Shor results | Existing local execution behavior |
 | Benchmarks | Up to eight samples per operation and 16 KiB per synthetic payload. New benchmark attempts are spaced five seconds apart within a browser session. | Up to 30 samples per operation and 64 KiB per synthetic payload |
 | Inventory | The workspace uses the bundled inventory for assessments, roadmaps, and reports. Upload and reset controls are disabled in the public UI. | One UTF-8 CSV per upload, up to 128 KiB and 500 rows after parsing |
+| Reporting | One generated file per session, up to 2 MiB per file, with a five-second interval between requests. ReportLab and python-docx run in the app process. | Same file-size and per-session storage limits |
 | Transport and errors | The Streamlit project config caps the upload transport at 1 MB and WebSocket messages at 4 MB. Detailed Python exceptions are hidden from visitors. | Same transport limits and browser error setting. Detailed errors are available in the terminal logs. |
 
 The public profile never reads uploaded inventory from session state. The framework
@@ -51,7 +52,8 @@ a queue. Provider request limits and idle sleep still apply.
    a signed-out browser before sharing it. The provider might need time to start
    the app after inactivity. [Community Cloud deploy guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
-An existing Community Cloud app deployed with `app.py` can use the public profile
+The app also enables public mode for Community Cloud checkouts under `/mount/src`.
+An existing Community Cloud app deployed with `app.py` can explicitly enable public mode
 by setting `QUANTUMSHIELD_PUBLIC_DEMO = "1"` at the top level of **Settings → Secrets**.
 This flag is public configuration. Verify the public-mode sidebar label and the
 absence of an uploader in a fresh signed-out session after saving.
@@ -76,7 +78,8 @@ The default binding is local. From the nine sections, check:
 5. **Hybrid Key Establishment** derives matching keys and rejects modified inputs.
 6. **Enterprise Risk Assessment** adjusts the scenario and offers sample downloads without an uploader.
 7. **Migration Roadmap** filters by an owner from the bundled inventory.
-8. **Reports** exports an assessment and the latest results from the current session.
+8. **Reports** exports PDF, Word, CSV, or JSON using the current scenario and lab results.
+   [Reporting guide and samples](reporting.md)
 9. **Help & Documentation** explains the concepts and starts the guided demo.
 
 ## Hosted browser verification

@@ -195,3 +195,7 @@
     transition-duration: .01ms !important;
   }
 }
+[data-testid="stMultiSelectTagsContainer"] [role="group"] > span {
+  background-color: #145451;
+  color: #f2f7fc;
+}

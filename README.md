@@ -22,6 +22,20 @@ The demo opens with a fictional 120-asset inventory. Use the bundled data for pu
 walkthroughs. The first visit after inactivity can take longer while the app wakes up.
 [Hosting details, public-mode controls, and screenshots](docs/public-demo.md)
 
+## Reporting
+
+From **Executive Overview**, choose **Download Comprehensive Security Report** to
+open the report builder. Choose PDF for sharing, Word for editing, or CSV and JSON
+for analysis. Select the sections you want, review the preview, then generate and
+download the file. Benchmark and experiment reports use results from your current
+browser session, so run those labs first when you want to include their evidence.
+
+[Sample PDF](docs/reports/sample-comprehensive-report.pdf) ·
+[Sample Word report](docs/reports/sample-comprehensive-report.docx) ·
+[Report types and export limits](docs/reporting.md)
+
+![QuantumShield Reports with the report type, file format, optional organization and title, section selection, and preview controls](docs/reports/report-builder.png)
+
 ## Run on Windows
 
 1. Install [64-bit Python](https://www.python.org/downloads/windows/) 3.11–3.14.

@@ -25,6 +25,8 @@ from quantumshield.readiness import (
     parse_inventory,
     spreadsheet_text,
 )
+from quantumshield.report_ui import report_builder, report_link
+from quantumshield.reporting import ReportType
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "sample_inventory.csv"
@@ -205,6 +207,12 @@ def executive_page() -> None:
         on_click=go_to,
         args=(RISK,),
         width="stretch",
+    )
+    report_link(
+        "Download Comprehensive Security Report",
+        ReportType.COMPREHENSIVE,
+        NAV,
+        REPORTS,
     )
 
     all_rows = assess(_inventory(), _scenario())
@@ -488,6 +496,11 @@ def risk_page() -> None:
         on_click="ignore",
         icon=":material/download:",
     )
+    risk_report, inventory_report = st.columns(2)
+    with risk_report:
+        report_link("Build risk assessment report", ReportType.RISK, NAV, REPORTS)
+    with inventory_report:
+        report_link("Build asset inventory report", ReportType.INVENTORY, NAV, REPORTS)
     with st.expander("Scoring and CSV schema"):
         st.write(
             "The planning margin is the horizon minus migration lead time and, for legacy key "
@@ -529,17 +542,20 @@ def roadmap_page() -> None:
         icon=":material/download:",
         on_click="ignore",
     )
+    report_link("Build migration roadmap report", ReportType.ROADMAP, NAV, REPORTS)
 
 
 def reports_page() -> None:
     header(
         REPORTS,
-        "Download reports for your current inventory, planning horizon, and latest benchmarks.",
+        "Create shareable documents from the current assessment and this session's lab results.",
         page=REPORTS,
     )
     horizon = _scenario()
     findings = assess(_inventory(), horizon)
     st.caption(f"{_source()} · {horizon}-year scenario")
+    report_builder(findings, horizon, _source())
+    st.divider()
     with st.container(border=True):
         st.subheader("Assessment reports")
         st.write(

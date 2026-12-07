@@ -34,6 +34,8 @@ from quantumshield.quantum import (
     shor_case,
     simulate,
 )
+from quantumshield.report_ui import report_link
+from quantumshield.reporting import Cell, Experiment, ReportType
 from quantumshield.workspace import (
     ALGORITHMS_PAGE,
     ASSETS,
@@ -59,6 +61,14 @@ from quantumshield.workspace import (
 
 PLOT_LOCK = RLock()
 COLORS = ["#36D4BE", "#87A9E8", "#FFBE74", "#CCACE9"]
+
+
+def experiment_report(
+    label: str, result: Simulation, settings: tuple[tuple[str, Cell], ...], interpretation: str
+) -> None:
+    runs = st.session_state.setdefault("experiment_results", {})
+    runs[label] = Experiment(label, settings, result.counts, result.probabilities, interpretation)
+    report_link("Build quantum experiment report", ReportType.EXPERIMENT, NAV, REPORTS)
 
 
 def circuit_plot(result: Simulation) -> None:
@@ -170,6 +180,21 @@ def fundamentals_page() -> None:
         circuit.h(range(circuit.num_qubits))
     result = simulate(circuit, shots, seed)
 
+    experiment_report(
+        "Quantum fundamentals",
+        result,
+        (
+            ("Circuit", demo),
+            ("Gate", gate),
+            ("Initial state", start.replace("⟩", ">")),
+            ("Ry angle (degrees)", degrees),
+            ("Basis", basis),
+            ("Shots", shots),
+            ("Seed", seed),
+        ),
+        "The table compares sampled outcomes with ideal probabilities for the selected gates "
+        "and measurement basis.",
+    )
     circuit_plot(result)
     plot_measurement(result, shots)
     amplitudes = [
@@ -216,8 +241,22 @@ def shor_page() -> None:
     phases = interpret_shor(number, result.counts)
     factors = next((row.factors for row in phases if row.factors), None)
     usable_shots = sum(row.shots for row in phases if row.factors)
-    left, right = st.columns(2)
     factor_text = " × ".join(map(str, factors)) if factors else "No usable sample"
+    experiment_report(
+        "Shor order finding",
+        result,
+        (
+            ("Toy composite", number),
+            ("Base", SHOR_CASES[number]),
+            ("Shots", shots),
+            ("Seed", seed),
+            ("Factors", factor_text.replace(" × ", " x ")),
+            ("Usable shots (%)", round(100 * usable_shots / shots, 2)),
+        ),
+        "Recovering factors of a toy composite illustrates why published RSA moduli depend "
+        "on the difficulty of factoring large numbers.",
+    )
+    left, right = st.columns(2)
     left.metric(f"Factors of {number}", factor_text)
     right.metric("Shots yielding factors", f"{usable_shots / shots:.1%}")
     st.caption(
@@ -257,6 +296,27 @@ def grover_page() -> None:
     marked = format(target, f"0{qubits}b")
     st.caption(f"The oracle marks |{marked}⟩ in a search space of {size} states.")
     result = simulate(grover(marked, iterations), shots, seed)
+    experiment_report(
+        "Grover search",
+        result,
+        (
+            ("Search qubits", qubits),
+            ("Marked state", marked),
+            ("Iterations", iterations),
+            ("Shots", shots),
+            ("Seed", seed),
+            (
+                "Sampled target probability (%)",
+                round(100 * result.counts.get(marked, 0) / shots, 2),
+            ),
+            (
+                "Ideal target probability (%)",
+                round(100 * grover_probability(qubits, iterations), 2),
+            ),
+        ),
+        "Grover amplifies a marked outcome. Continuing past the best number of steps may "
+        "reduce the chance of observing it.",
+    )
     peak = floor(pi / (4 * asin(1 / sqrt(size))))
     left, middle, right = st.columns(3)
     left.metric("Classical worst-case checks", size)
@@ -354,6 +414,7 @@ def crypto_page() -> None:
             )
     if latest := st.session_state.get("benchmark_result"):
         render_benchmark_result(*latest, "benchmark_log")
+        report_link("Build benchmark report", ReportType.BENCHMARK, NAV, REPORTS)
     with st.expander("Method and security context"):
         st.write(
             "Each operation gets one warm-up. Wall-clock timings include Python and library "
@@ -440,6 +501,7 @@ def hybrid_page() -> None:
     if latest:
         samples, result = latest
         render_benchmark_result(HYBRID, samples, 0, result, "hybrid_log")
+        report_link("Build hybrid exchange report", ReportType.HYBRID, NAV, REPORTS)
         st.write(
             "These byte counts help evaluate how an exchange could affect bandwidth. "
             "Real deployments also need an authenticated protocol and interoperability testing."

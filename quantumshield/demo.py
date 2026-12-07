@@ -4,11 +4,13 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from os import environ
+from pathlib import Path
 from threading import BoundedSemaphore
 
 PUBLIC_MODE_ENV = "QUANTUMSHIELD_PUBLIC_DEMO"
 BENCHMARK_COOLDOWN_SECONDS = 5
 _PUBLIC_COMPUTE = BoundedSemaphore(1)
+_COMMUNITY_CLOUD_CHECKOUT = Path("/mount/src")
 
 
 @dataclass(frozen=True)
@@ -25,7 +27,10 @@ PUBLIC_LIMITS = WorkloadLimits(1024, 4, 5, 8, 16384)
 
 
 def public_mode() -> bool:
-    return environ.get(PUBLIC_MODE_ENV) == "1"
+    # Community Cloud checks out repos here, including deployments using app.py.
+    return environ.get(PUBLIC_MODE_ENV) == "1" or Path(__file__).resolve().is_relative_to(
+        _COMMUNITY_CLOUD_CHECKOUT
+    )
 
 
 def workload_limits() -> WorkloadLimits:
